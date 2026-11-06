@@ -132,7 +132,8 @@ def _build_solver(components: List[ComponentInstance]) -> MNASolver:
                                p.get("vf", 2.0), p.get("color", "red"))
             elif t == "zener":
                 solver.add_zener(comp.id, n["anode"], n["cathode"],
-                                 p.get("vf", 0.7), p.get("vz", 5.1))
+                                 p.get("vf", 0.7), p.get("vz", 5.1),
+                                 p.get("noise_density", 0.0), p.get("seed", None))
             elif t == "diode":
                 solver.add_diode(comp.id, n["anode"], n["cathode"],
                                  p.get("vf", 0.7))
@@ -158,9 +159,21 @@ def _build_solver(components: List[ComponentInstance]) -> MNASolver:
                 solver.add_potentiometer(comp.id, n["a"], n["wiper"], n["b"],
                                          p.get("resistance", 10000),
                                          p.get("pos", 0.5))
+            elif t == "switch":
+                is_closed = bool(p.get("closed", True))
+                r_on = p.get("r_on", 0.01)
+                r_off = p.get("r_off", 1e9)
+                solver.add_resistor(comp.id, n["a"], n["b"], r_on if is_closed else r_off)
+            elif t == "button":
+                is_pressed = bool(p.get("pressed", False))
+                r_on = p.get("r_on", 0.01)
+                r_off = p.get("r_off", 1e9)
+                solver.add_resistor(comp.id, n["a"], n["b"], r_on if is_pressed else r_off)
             elif t == "current_source":
                 solver.add_current_source(comp.id, n["pos"], n["neg"],
-                                          p.get("current", 0.001))
+                                          p.get("current", 0.001),
+                                          p.get("noise_density", 0.0),
+                                          p.get("seed", None))
         except KeyError as e:
             raise HTTPException(status_code=400,
                                 detail=f"Missing node pin {e} for {comp.id}")

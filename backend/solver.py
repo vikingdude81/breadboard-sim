@@ -125,11 +125,13 @@ class Zener:
     Zener diode: piecewise linear.
     Forward: large-G clamp at Vf. Reverse breakdown: large-G clamp at −Vz.
     """
-    def __init__(self, id, na, nk, vf=0.7, vz=5.1):
+    def __init__(self, id, na, nk, vf=0.7, vz=5.1, noise_density=0.0, seed=None):
         self.id=id; self.nodes=[na,nk]; self.vf=vf; self.vz=vz
+        self.noise_density=noise_density
+        self._rng=np.random.default_rng(seed)
         self.label='zener'
     def _vd(self, V): return _v(V,self.nodes[0]) - _v(V,self.nodes[1])
-    def stamp(self, G, b, V, ni, **_):
+    def stamp(self, G, b, V, ni, transient=False, dt=1e-6, **_):
         vd = self._vd(V)
         a,k = _idx(ni,self.nodes[0]), _idx(ni,self.nodes[1])
         G_STIFF = 1000.0   # 1mΩ in clamp region
@@ -139,9 +141,13 @@ class Zener:
         if vd > self.vf - 0.05:          # forward clamp at +Vf
             _G(G,a,k,G_STIFF)
             _b(b,a,k, G_STIFF*self.vf)
-        elif vd < -(self.vz - 0.05):     # reverse breakdown clamp at -Vz
+        elif vd < -(self.vz - 0.05):     # reverse breakdown clamp at -Vz (+avalanche noise)
+            vz_eff = self.vz
+            if transient and self.noise_density > 0:
+                bw = 1.0/(2.0*dt)
+                vz_eff = vz_eff + self._rng.normal(0.0, self.noise_density*(bw**0.5))
             _G(G,a,k,G_STIFF)
-            _b(b,a,k,-G_STIFF*self.vz)
+            _b(b,a,k,-G_STIFF*vz_eff)
         else:
             _G(G,a,k,1e-9)              # open circuit
 
@@ -364,10 +370,21 @@ class VoltageSource:
         self.id=id; self.nodes=[np,nn]; self.V=V; self.branch_idx=None
 
 class CurrentSource:
-    def __init__(self, id, np, nn, I):
-        self.id=id; self.nodes=[np,nn]; self.I=I
-    def stamp(self, G, b, V, ni, **_):
-        _b(b, _idx(ni,self.nodes[0]), _idx(ni,self.nodes[1]), self.I)
+    """Independent current source. Optional white-noise mode for noise analysis:
+    noise_density in A/sqrt(Hz); during transient each step draws
+    N(I, density*sqrt(BW)) with BW = 1/(2*dt) (Nyquist of the sample grid).
+    Seedable for reproducible entropy experiments."""
+    def __init__(self, id, n_pos, n_neg, I, noise_density=0.0, seed=None):
+        self.id=id; self.nodes=[n_pos,n_neg]; self.I=I
+        self.noise_density=noise_density
+        self._rng=np.random.default_rng(seed)
+        self.label='current_source'
+    def stamp(self, G, b, V, ni, transient=False, dt=1e-6, **_):
+        I = self.I
+        if transient and self.noise_density > 0:
+            bw = 1.0/(2.0*dt)
+            I = I + self._rng.normal(0.0, self.noise_density*(bw**0.5))
+        _b(b, _idx(ni,self.nodes[0]), _idx(ni,self.nodes[1]), I)
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -387,10 +404,11 @@ class MNASolver:
     def add_resistor(self,id,np,nn,R):          self._add(Resistor(id,np,nn,R))
     def add_capacitor(self,id,np,nn,C):         self._add(Capacitor(id,np,nn,C))
     def add_voltage_source(self,id,np,nn,V):    self._add(VoltageSource(id,np,nn,V))
-    def add_current_source(self,id,np,nn,I):    self._add(CurrentSource(id,np,nn,I))
+    def add_current_source(self,id,np,nn,I,noise_density=0.0,seed=None):
+        self._add(CurrentSource(id,np,nn,I,noise_density,seed))
 
     def add_led(self,id,na,nk,vf=2.0,color='red'): self._add(LED(id,na,nk,vf,color))
-    def add_zener(self,id,na,nk,vf=0.7,vz=5.1):    self._add(Zener(id,na,nk,vf,vz))
+    def add_zener(self,id,na,nk,vf=0.7,vz=5.1,noise_density=0.0,seed=None):    self._add(Zener(id,na,nk,vf,vz,noise_density,seed))
     def add_diode(self,id,na,nk,vf=0.7):
         # Use Shockley with Is matched to Vf at 1mA
         Is = 1e-3 / max(_exp_s(vf/VT)-1, 1e-30)
@@ -476,7 +494,7 @@ class MNASolver:
             elif isinstance(comp, Capacitor):
                 comp.stamp(G,b,V,ni,transient=transient,V_prev=V_prev,dt=dt)
             else:
-                comp.stamp(G,b,V,ni)
+                comp.stamp(G,b,V,ni,transient=transient,dt=dt)
         return G,b
 
     # ── Newton-Raphson ────────────────────────────────────────────────────────

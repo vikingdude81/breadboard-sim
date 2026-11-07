@@ -28,6 +28,9 @@ export default function LLMPanel({ onClose }) {
   const [currentStep, setCurrentStep] = useState(0)
   const [researchPrompt, setResearchPrompt] = useState('')
   const [analysisExtra, setAnalysisExtra] = useState('')
+  const [analysisFollowup, setAnalysisFollowup] = useState('')
+  const [analysisMessages, setAnalysisMessages] = useState([])
+  const [analysisNeedsContinue, setAnalysisNeedsContinue] = useState(false)
   const abortRef = useRef(null)
   const outputRef = useRef(null)
 
@@ -67,7 +70,7 @@ export default function LLMPanel({ onClose }) {
       )
     } catch (e) {
       if (e.name !== 'AbortError') {
-        setOutput(`⚠️ Cannot reach LLM at 192.168.50.150:1234\n\n${e.message}\n\nMake sure LM Studio is running and the server is started.`)
+        setOutput(`⚠️ Cannot reach LLM (configured endpoint)\n\n${e.message}\n\nCheck the LLM server, or set localStorage bb_llm_base (Strata=:8080/v1, helper=:8083/v1).`)
       }
       setStreaming(false)
     }
@@ -82,11 +85,69 @@ export default function LLMPanel({ onClose }) {
   }
 
   // ── Analysis tab ──
+  const looksTruncated = (text) => {
+    const t = (text || '').trim()
+    if (!t || t.length < 120) return false
+    return !/[.!?)\]"']$/.test(t)
+  }
+
+  const runAnalysisMessage = useCallback(async (userContent, label, reset = false) => {
+    if (streaming) { stopStream(); return }
+
+    const priorMessages = reset ? [] : analysisMessages
+    const nextMessages = [...priorMessages, { role: 'user', content: userContent }]
+    const previousOutput = reset ? '' : output
+    const separator = previousOutput ? '\n\n' : ''
+    const promptHeader = `${previousOutput}${separator}${label}\n\n`
+
+    setAnalysisNeedsContinue(false)
+    setAnalysisMessages(nextMessages)
+    setOutput(`${promptHeader}⟳ Thinking…`)
+    setStreaming(true)
+    abortRef.current = new AbortController()
+
+    try {
+      await streamChat(
+        [{ role: 'system', content: SYSTEM_ANALYST }, ...nextMessages],
+        (_delta, full) => setOutput(`${promptHeader}${full}`),
+        (full, meta) => {
+          const updatedMessages = [...nextMessages, { role: 'assistant', content: full }]
+          setAnalysisMessages(updatedMessages)
+          setAnalysisNeedsContinue(meta?.finishReason === 'length' || looksTruncated(full))
+          setOutput(`${promptHeader}${full}`)
+          setStreaming(false)
+        },
+        abortRef.current.signal,
+      )
+    } catch (e) {
+      if (e.name !== 'AbortError') {
+        setOutput(`${promptHeader}⚠️ Cannot reach LLM (configured endpoint)\n\n${e.message}\n\nCheck the LLM server, or set localStorage bb_llm_base (Strata=:8080/v1, helper=:8083/v1).`)
+      }
+      setStreaming(false)
+    }
+  }, [analysisMessages, output, streaming])
+
   const runAnalysis = () => {
     if (components.length === 0) { setOutput('⚠️ Place some components on the board first.'); return }
     const board = serializeBoard(components, wires, simResult)
-    const extra = analysisExtra.trim() ? `\n\nAdditional context: ${analysisExtra}` : ''
-    runStream(SYSTEM_ANALYST, `Please analyze this circuit and give detailed feedback:\n\n${board}${extra}`)
+    const extra = analysisExtra.trim() ? `\n\nAdditional context / question from user: ${analysisExtra}` : ''
+    const prompt = `Please analyze this circuit and give detailed feedback:\n\n${board}${extra}`
+    runAnalysisMessage(prompt, '🔍 Circuit analysis', true)
+  }
+
+  const runAnalysisFollowup = () => {
+    const q = analysisFollowup.trim()
+    if (!q) return
+    setAnalysisFollowup('')
+    runAnalysisMessage(q, `🙋 Follow-up question: ${q}`, false)
+  }
+
+  const runAnalysisContinue = () => {
+    runAnalysisMessage(
+      'Please continue exactly where you left off. Do not restart or repeat prior sections. Finish the incomplete answer.',
+      '↪ Continue previous response',
+      false,
+    )
   }
 
   // ── Research Agent tab ──
@@ -282,6 +343,41 @@ export default function LLMPanel({ onClose }) {
                 ⚠ Run simulation first for deeper analysis
               </div>
             )}
+
+            <div style={{ marginTop: 10, paddingTop: 10, borderTop: '1px dashed #e5e7eb' }}>
+              <div style={{ fontSize: 10, color: '#6b7280', marginBottom: 6 }}>
+                Ask follow-up questions after analysis (clarifications, alternatives, fixes).
+              </div>
+              <textarea
+                value={analysisFollowup}
+                onChange={e => setAnalysisFollowup(e.target.value)}
+                placeholder="e.g. Why is LE7 floating? What exact wire should I add?"
+                style={{
+                  width: '100%', height: 46, resize: 'none', fontSize: 11,
+                  border: '1px solid #e5e7eb', borderRadius: 4, padding: 6,
+                  fontFamily: 'inherit', color: '#111827', boxSizing: 'border-box',
+                }}
+                onKeyDown={e => { if (e.key === 'Enter' && e.ctrlKey) runAnalysisFollowup() }}
+              />
+              <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
+                <button
+                  onClick={runAnalysisFollowup}
+                  disabled={streaming || !analysisFollowup.trim() || analysisMessages.length === 0}
+                  style={{ ...primaryBtn('#0f766e', 0), flex: 1, marginTop: 0 }}
+                >
+                  💬 Ask Follow-up
+                </button>
+                {analysisNeedsContinue && (
+                  <button
+                    onClick={runAnalysisContinue}
+                    disabled={streaming || analysisMessages.length === 0}
+                    style={{ ...primaryBtn('#7c3aed', 0), flex: 1, marginTop: 0 }}
+                  >
+                    ↪ Continue Response
+                  </button>
+                )}
+              </div>
+            </div>
           </div>
           <OutputArea output={output} streaming={streaming} scrollRef={outputRef} onStop={stopStream} />
         </div>

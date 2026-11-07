@@ -1,13 +1,79 @@
 /**
- * Local LLM client — LM Studio / Ollama OpenAI-compatible endpoint.
- * Falls back gracefully if the server is unreachable.
+ * Local LLM client — any OpenAI-compatible endpoint: Strata RTX 5090
+ * (default :8080), 5070 Ti helper (:8083), LM Studio (:1234), Ollama (:11434).
+ * Override without code edits from the browser console:
+ *   localStorage.setItem('bb_llm_base', 'http://localhost:8083/v1')
+ *   localStorage.setItem('bb_llm_model', 'lfm-helper')
  */
 import { runERC } from './erc'
 
-const LLM_BASE  = 'http://192.168.50.150:1234/v1'
-export const DEBUG_MODEL = 'google/gemma-4-26b-a4b'
+export const LLM_BASE =
+  (typeof localStorage !== 'undefined' && localStorage.getItem('bb_llm_base')) ||
+  '/llm' // vite-proxied to Strata :8080/v1 (see vite.config.js)
 
-export async function streamChat(messages, onChunk, onDone, signal, model = null) {
+export let DEBUG_MODEL =
+  (typeof localStorage !== 'undefined' && localStorage.getItem('bb_llm_model')) || 'detecting...'
+
+// Auto-detect the served model id so UI labels and requests match the server.
+export async function detectModel() {
+  try {
+    const r = await fetch(`${LLM_BASE}/models`)
+    const j = await r.json()
+    const id = j?.data?.[0]?.id || j?.models?.[0]?.name
+    if (id) DEBUG_MODEL = id
+  } catch { /* keep placeholder */ }
+  return DEBUG_MODEL
+}
+detectModel()
+
+function extractChunkText(choice) {
+  const direct =
+    choice?.delta?.content ??
+    choice?.delta?.text ??
+    choice?.message?.content ??
+    choice?.text ??
+    ''
+
+  if (typeof direct === 'string') return direct
+
+  if (Array.isArray(direct)) {
+    return direct
+      .map(part => {
+        if (typeof part === 'string') return part
+        if (part && typeof part.text === 'string') return part.text
+        return ''
+      })
+      .join('')
+  }
+
+  return ''
+}
+
+function extractMessageText(choice) {
+  const direct = choice?.message?.content ?? choice?.text ?? ''
+
+  if (typeof direct === 'string') return direct
+
+  if (Array.isArray(direct)) {
+    return direct
+      .map(part => {
+        if (typeof part === 'string') return part
+        if (part && typeof part.text === 'string') return part.text
+        return ''
+      })
+      .join('')
+  }
+
+  return ''
+}
+
+export async function completeChat(messages, signal, model = null, options = {}) {
+  const {
+    temperature = 0.6,
+    max_tokens = 3000,
+    response_format,
+  } = options
+
   const res = await fetch(`${LLM_BASE}/chat/completions`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -15,8 +81,40 @@ export async function streamChat(messages, onChunk, onDone, signal, model = null
     body: JSON.stringify({
       model: model || undefined,
       messages,
-      temperature: 0.6,
-      max_tokens: 3000,
+      temperature,
+      max_tokens,
+      response_format,
+      stream: false,
+    }),
+  })
+
+  if (!res.ok) throw new Error(`LLM error ${res.status}: ${await res.text()}`)
+
+  const payload = await res.json()
+  const choice = payload?.choices?.[0]
+  return {
+    text: extractMessageText(choice),
+    finishReason: choice?.finish_reason || null,
+  }
+}
+
+export async function streamChat(messages, onChunk, onDone, signal, model = null, options = {}) {
+  const {
+    temperature = 0.6,
+    max_tokens = 3000,
+    response_format,
+  } = options
+
+  const res = await fetch(`${LLM_BASE}/chat/completions`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    signal,
+    body: JSON.stringify({
+      model: model || undefined,
+      messages,
+      temperature,
+      max_tokens,
+      response_format,
       stream: true,
     }),
   })
@@ -26,22 +124,51 @@ export async function streamChat(messages, onChunk, onDone, signal, model = null
   const reader = res.body.getReader()
   const decoder = new TextDecoder()
   let full = ''
+  let sseBuffer = ''
+  let finishReason = null
+
+  const processSseLine = (line) => {
+    if (!line.startsWith('data:')) return false
+    const payload = line.slice(5).trim()
+    if (!payload) return false
+    if (payload === '[DONE]') {
+      onDone?.(full, { finishReason })
+      return true
+    }
+    try {
+      const choice = JSON.parse(payload).choices?.[0]
+      if (choice?.finish_reason) finishReason = choice.finish_reason
+      const delta = extractChunkText(choice)
+      if (delta) {
+        full += delta
+        onChunk?.(delta, full)
+      }
+    } catch {
+      // Ignore malformed event payloads.
+    }
+    return false
+  }
 
   while (true) {
     const { done, value } = await reader.read()
-    if (done) break
-    const chunk = decoder.decode(value, { stream: true })
-    for (const line of chunk.split('\n')) {
-      if (!line.startsWith('data: ')) continue
-      const payload = line.slice(6).trim()
-      if (payload === '[DONE]') { onDone?.(full); return full }
-      try {
-        const delta = JSON.parse(payload).choices?.[0]?.delta?.content || ''
-        if (delta) { full += delta; onChunk?.(delta, full) }
-      } catch {}
+    if (value) sseBuffer += decoder.decode(value, { stream: !done })
+
+    const lines = sseBuffer.split(/\r?\n/)
+    sseBuffer = lines.pop() ?? ''
+    for (const rawLine of lines) {
+      const line = rawLine.trimEnd()
+      if (processSseLine(line)) return full
     }
+
+    if (done) break
   }
-  onDone?.(full)
+
+  const tail = sseBuffer.trim()
+  if (tail) {
+    processSseLine(tail)
+  }
+
+  onDone?.(full, { finishReason })
   return full
 }
 
@@ -306,22 +433,123 @@ export async function requestDebugFix(components, wires, simResult, anomalies, o
   const userMsg = `CIRCUIT DESCRIPTION:\n${boardDesc}\n\nDETECTED ANOMALIES:\n${anomalyDesc}\n\nPlease diagnose and return the fix JSON.`
 
   let full = ''
-  await streamChat(
-    [
-      { role: 'system', content: SYSTEM_DEBUGGER },
-      { role: 'user',   content: userMsg },
-    ],
-    (delta, acc) => { full = acc; onChunk?.(delta, acc) },
-    null,
-    signal,
-    DEBUG_MODEL,
-  )
+  const messages = [
+    { role: 'system', content: SYSTEM_DEBUGGER },
+    { role: 'user',   content: userMsg },
+  ]
+
+  try {
+    const result = await completeChat(messages, signal, DEBUG_MODEL, {
+      temperature: 0.15,
+      max_tokens: 2200,
+      response_format: { type: 'json_object' },
+    })
+    full = result.text || ''
+    if (full) onChunk?.(full, full)
+  } catch (e) {
+    // Some OpenAI-compatible backends may not support response_format.
+    if (!String(e?.message || '').includes('LLM error 400')) {
+      // Last-chance fallback: try streaming in case non-stream payload handling differs.
+      await streamChat(
+        messages,
+        (delta, acc) => { full = acc; onChunk?.(delta, acc) },
+        null,
+        signal,
+        DEBUG_MODEL,
+        {
+          temperature: 0.15,
+          max_tokens: 2200,
+        },
+      )
+    } else {
+      const result = await completeChat(messages, signal, DEBUG_MODEL, {
+        temperature: 0.15,
+        max_tokens: 2200,
+      })
+      full = result.text || ''
+      if (full) onChunk?.(full, full)
+    }
+  }
+
+  if (!full.trim()) {
+    // Last defensive attempt when backend returns empty content.
+    await streamChat(
+      messages,
+      (delta, acc) => { full = acc; onChunk?.(delta, acc) },
+      null,
+      signal,
+      DEBUG_MODEL,
+      {
+        temperature: 0.15,
+        max_tokens: 2200,
+      },
+    )
+  }
+
+  return full
+}
+
+export async function repairDebugFixJson(partialRaw, onChunk, signal) {
+  const repairPrompt = `Your previous output was truncated or malformed JSON.\n\nReturn ONE complete valid JSON object that matches the required Auto-Debug schema.\nDo not include markdown fences, comments, or extra text.\n\nBroken previous output:\n${partialRaw}`
+
+  let full = ''
+  const messages = [
+    { role: 'system', content: SYSTEM_DEBUGGER },
+    { role: 'user', content: repairPrompt },
+  ]
+
+  try {
+    const result = await completeChat(messages, signal, DEBUG_MODEL, {
+      temperature: 0.05,
+      max_tokens: 2200,
+      response_format: { type: 'json_object' },
+    })
+    full = result.text || ''
+    if (full) onChunk?.(full, full)
+  } catch (e) {
+    if (!String(e?.message || '').includes('LLM error 400')) {
+      await streamChat(
+        messages,
+        (delta, acc) => { full = acc; onChunk?.(delta, acc) },
+        null,
+        signal,
+        DEBUG_MODEL,
+        {
+          temperature: 0.05,
+          max_tokens: 2200,
+        },
+      )
+    } else {
+      const result = await completeChat(messages, signal, DEBUG_MODEL, {
+        temperature: 0.05,
+        max_tokens: 2200,
+      })
+      full = result.text || ''
+      if (full) onChunk?.(full, full)
+    }
+  }
+
+  if (!full.trim()) {
+    await streamChat(
+      messages,
+      (delta, acc) => { full = acc; onChunk?.(delta, acc) },
+      null,
+      signal,
+      DEBUG_MODEL,
+      {
+        temperature: 0.05,
+        max_tokens: 2200,
+      },
+    )
+  }
+
   return full
 }
 
 // ── Fix JSON parser (handles markdown-wrapped responses) ──────────────────────
 
 export function parseFixJson(raw) {
+  if (!raw || !raw.trim()) throw new Error('Empty LLM response')
   // Strip markdown code fences if present
   const stripped = raw
     .replace(/^```(?:json)?\s*/im, '')

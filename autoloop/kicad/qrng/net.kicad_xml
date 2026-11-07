@@ -2,7 +2,7 @@
 <export version="E">
   <design>
     <source>E:\breadboard-sim\autoloop\kicad\qrng\qrng.kicad_sch</source>
-    <date>2026-11-07T10:41:06</date>
+    <date>2026-11-07T10:46:31</date>
     <tool>Eeschema 10.0.8</tool>
     <sheet number="1" name="/" tstamps="/">
       <title_block>
@@ -37,7 +37,7 @@
       <property name="Sheetfile" value="qrng.kicad_sch"/>
       <property name="ki_keywords" value="batt voltage-source cell"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>add879a5-0b0a-49c7-bc82-4a8811cb7803</tstamps>
+      <tstamps>cb06068d-871d-4f73-b6fa-cf3a2d3176d0</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -61,7 +61,7 @@
       <property name="ki_keywords" value="R res resistor"/>
       <property name="ki_fp_filters" value="R_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>053f8931-2c67-4ddc-bb25-538e51291c12</tstamps>
+      <tstamps>35de743f-ad49-48c1-85b7-415d08cb46b2</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -85,7 +85,7 @@
       <property name="ki_keywords" value="R res resistor"/>
       <property name="ki_fp_filters" value="R_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>0d8b881e-7f5c-4ce7-803f-9d249aa864ac</tstamps>
+      <tstamps>6d5f2153-2fb4-4698-b2be-71e17198d762</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -109,7 +109,7 @@
       <property name="ki_keywords" value="R res resistor"/>
       <property name="ki_fp_filters" value="R_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>981d4558-ba3c-40c8-a66b-70d3dbaddae0</tstamps>
+      <tstamps>2883b7a7-55b9-486b-81f6-b6092426e4e1</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -133,7 +133,7 @@
       <property name="ki_keywords" value="connector"/>
       <property name="ki_fp_filters" value="Connector*:*_1x??_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>aab00bba-3967-4bbf-930c-1df09b862865</tstamps>
+      <tstamps>7bcd3ab2-f179-4e65-9984-9b757faec2df</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -158,7 +158,7 @@
       <property name="ki_keywords" value="diode"/>
       <property name="ki_fp_filters" value="TO-???* *_Diode_* *SingleDiode* D_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>e004838e-af76-4c38-955d-442980864aaf</tstamps>
+      <tstamps>fe15e7fd-6e68-48d4-b132-761f6bae0068</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -272,8 +272,8 @@
       <node ref="R3" pin="2" pintype="passive"/>
       <node ref="XIAO1" pin="3" pinfunction="Pin_3_3" pintype="passive"/>
     </net>
-    <net code="5" name="/VCC3V3" class="Default">
-      <node ref="XIAO1" pin="2" pinfunction="Pin_2_2" pintype="passive"/>
+    <net code="5" name="unconnected-(XIAO1-Pin_2-Pad2)" class="Default">
+      <node ref="XIAO1" pin="2" pinfunction="Pin_2_2" pintype="passive+no_connect"/>
     </net>
   </nets>
 </export>

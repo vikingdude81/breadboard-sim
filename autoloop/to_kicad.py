@@ -146,12 +146,17 @@ def make_project(task, board):
             prefix_names(block, lib)
             lib_blocks.append(un(block))
 
-    # place symbols on a grid
-    sym_sexprs, labels = [], []
+    # place symbols on KiCad's 5.08mm grid (multiples of 1.27) so pin/label endpoints land on-grid
+    net_pins = {}
+    for c in comps:
+        for net in c["nodes"].values():
+            if net:
+                net_pins[net] = net_pins.get(net, 0) + 1
+    sym_sexprs, labels, nc_marks = [], [], []
     for i, c in enumerate(comps):
         lib, sym, pmap = SYM_MAP[c["type"]]
-        x = 40 + (i % 6) * 30
-        y = 35 + (i // 6) * 30
+        x = 40.64 + (i % 6) * 25.4
+        y = 35.56 + (i // 6) * 25.4
         u = str(uuid.uuid4())
         props = [
             ["property", ["s", "Reference"], ["s", c["id"]], ["at", x + 2.54, y - 5.08, 0], ["effects", ["font", ["size", "1.27", "1.27"]]]],
@@ -166,12 +171,15 @@ def make_project(task, board):
                      ["path", ["s", "/" + sch_uuid + "/" + u],
                       ["reference", ["s", c["id"]]], ["unit", "1"]]]])
         sym_sexprs.append(un(node))
-        # net labels at pin endpoints
+        # net labels at pin endpoints; single-pin nets (e.g. MCU internal 3V3 rail) get no-connect marks
         for sim_key, net in c["nodes"].items():
             pin = pmap.get(sim_key)
             if pin is None or not net:
                 continue
             px, py = pin_maps[(lib, sym)].get(pin, (0, 0))
+            if net_pins[net] < 2:
+                nc_marks.append(["no_connect", ["at", x + px, y + py], ["uuid", ["s", str(uuid.uuid4())]]])
+                continue
             labels.append(["label", ["s", net], ["at", x + px, y + py, 0],
                            ["effects", ["font", ["size", "1.27", "1.27"]]], ["uuid", ["s", str(uuid.uuid4())]]])
 
@@ -182,6 +190,8 @@ def make_project(task, board):
     sch += "\n  ".join(sym_sexprs) + "\n"
     for lab in labels:
         sch += "  " + un(lab) + "\n"
+    for nc in nc_marks:
+        sch += "  " + un(nc) + "\n"
     sch += "  (embedded_fonts no)\n)\n"
     with open(os.path.join(d, f"{task}.kicad_sch"), "w", encoding="utf-8") as f:
         f.write(sch)
@@ -228,12 +238,26 @@ def validate(task):
             if net:
                 expected.add((c["id"], net))
     got = set(pairs)
-    # KiCad renames nothing; compare
+    # KiCad represents single-pin nets as explicit "unconnected-(ref-Pin_x)" pseudo-nets;
+    # reconcile those against the simulator's single-pin net entries (semantically identical).
+    pin_count = {}
+    for c in board["components"]:
+        for net in c["nodes"].values():
+            if net:
+                pin_count[net] = pin_count.get(net, 0) + 1
+    for ref, net in list(expected - got):
+        if pin_count.get(net, 0) == 1 and any(g[0] == ref and g[1].startswith("unconnected-(") for g in got):
+            expected.discard((ref, net))
+            got.discard(next(g for g in got if g[0] == ref and g[1].startswith("unconnected-(")))
     missing = sorted(expected - got); extra = sorted(got - expected)
     try:
         erc = json.load(open(erc_json, encoding="utf-8"))
-        n_err = sum(1 for v in erc.get("violations", []) if v.get("severity") == "error")
-        n_warn = sum(1 for v in erc.get("violations", []) if v.get("severity") == "warning")
+        # KiCad 10 JSON nests violations under each sheet, not at top level
+        flat = [v for sh in erc.get("sheets", []) for v in sh.get("violations", [])] + erc.get("violations", [])
+        n_err = sum(1 for v in flat if v.get("severity") == "error")
+        n_warn = sum(1 for v in flat if v.get("severity") == "warning")
+        if not erc.get("sheets") and not erc.get("violations"):
+            n_err += 1  # failed/empty ERC report counts as a hard failure
     except Exception as e:
         n_err, n_warn = -1, -1
         erc = str(e)

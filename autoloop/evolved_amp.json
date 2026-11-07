@@ -212,7 +212,7 @@
    "type": "resistor",
    "label": "47000",
    "params": {
-    "resistance": 82000.0
+    "resistance": 300000.0
    },
    "pin1": {
     "col": "h",
@@ -232,7 +232,7 @@
    "type": "resistor",
    "label": "10000",
    "params": {
-    "resistance": 33000.0
+    "resistance": 122000.0
    },
    "pin1": {
     "col": "h",

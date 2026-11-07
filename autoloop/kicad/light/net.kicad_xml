@@ -2,7 +2,7 @@
 <export version="E">
   <design>
     <source>E:\breadboard-sim\autoloop\kicad\light\light.kicad_sch</source>
-    <date>2026-11-07T09:47:46</date>
+    <date>2026-11-07T10:10:56</date>
     <tool>Eeschema 10.0.8</tool>
     <sheet number="1" name="/" tstamps="/">
       <title_block>
@@ -37,7 +37,7 @@
       <property name="Sheetfile" value="light.kicad_sch"/>
       <property name="ki_keywords" value="batt voltage-source cell"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>c0cdf741-0481-43a7-aef5-c6dee31e1ef3</tstamps>
+      <tstamps>5b04bef6-7249-4a37-a478-56c4b64097d9</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -60,7 +60,7 @@
       <property name="Sheetfile" value="light.kicad_sch"/>
       <property name="ki_keywords" value="batt voltage-source cell"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>9ee82563-e917-4da4-a2fc-decd5530d4c8</tstamps>
+      <tstamps>43ba869f-6506-414f-a215-db740e09ac70</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -84,7 +84,7 @@
       <property name="ki_keywords" value="R res resistor"/>
       <property name="ki_fp_filters" value="R_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>07ea0572-e5bd-4036-a430-384c3d1f3807</tstamps>
+      <tstamps>3d5dc9f9-1f0d-45b8-9e7d-1cd7f6f318af</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -107,7 +107,7 @@
       <property name="Sheetfile" value="light.kicad_sch"/>
       <property name="ki_keywords" value="BJT"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>af30a851-5e7a-465f-9c42-d78541d84de2</tstamps>
+      <tstamps>33d49d75-7481-49da-8449-0a8f727638ba</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -132,7 +132,7 @@
       <property name="ki_keywords" value="R res resistor"/>
       <property name="ki_fp_filters" value="R_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>0e731ead-800f-4894-9944-dd316b35ee30</tstamps>
+      <tstamps>fdb66291-066d-4e80-8a43-f7fee29dbd33</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -156,7 +156,7 @@
       <property name="ki_keywords" value="R res resistor"/>
       <property name="ki_fp_filters" value="R_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>cd64eea7-f03f-4add-b851-241b0ee0e082</tstamps>
+      <tstamps>1dda7377-e849-453a-a7ab-5ffff93f7ea2</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -180,7 +180,7 @@
       <property name="ki_keywords" value="R res resistor"/>
       <property name="ki_fp_filters" value="R_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>70ce9d74-5b09-481a-8887-575c720d0c58</tstamps>
+      <tstamps>7b1f0e0c-35b2-4813-ae9c-fb70809afacc</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -204,7 +204,7 @@
       <property name="ki_keywords" value="connector"/>
       <property name="ki_fp_filters" value="Connector*:*_1x??_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>2db185c6-223c-4887-9408-cb68656b082c</tstamps>
+      <tstamps>7de9873e-08fa-4b8d-aa2c-fa0a6a8b99a2</tstamps>
       <units>
         <unit name="A">
           <pins>

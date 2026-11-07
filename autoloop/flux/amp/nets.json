@@ -169,7 +169,7 @@
       "id": "R8",
       "type": "resistor",
       "params": {
-        "resistance": 82000.0
+        "resistance": 300000.0
       },
       "nodes": {
         "p": "LE2",
@@ -180,7 +180,7 @@
       "id": "R9",
       "type": "resistor",
       "params": {
-        "resistance": 33000.0
+        "resistance": 122000.0
       },
       "nodes": {
         "p": "LE8",

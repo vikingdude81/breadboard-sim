@@ -108,12 +108,12 @@ export default function SimPanel() {
     }
   }
 
-  const handleEvolvedLoad = async () => {
+  const handleEvolvedLoad = async (name = 'qrng') => {
     try {
-      const res = await fetch(`${API}/templates/qrng-evolved`)
+      const res = await fetch(`${API}/templates/evolved/${name}`)
       if (!res.ok) {
         setSimError(res.status === 404
-          ? 'No evolved design yet — run: python autoloop/design_loop.py'
+          ? 'No evolved design yet — run: python autoloop/design_lab.py --task ' + name
           : 'Evolved template load failed')
         return
       }
@@ -207,8 +207,14 @@ export default function SimPanel() {
             <button onClick={() => handleTemplateLoad(qrngConditionedLayout)} style={btnStyle('#7c3aed', 6)}>
               🧪 Load QRNG (Conditioned)
             </button>
-            <button onClick={handleEvolvedLoad} style={btnStyle('#4c1d95', 6)}>
+            <button onClick={() => handleEvolvedLoad('qrng')} style={btnStyle('#4c1d95', 6)}>
               🤖 Load Evolved QRNG
+            </button>
+            <button onClick={() => handleEvolvedLoad('amp')} style={btnStyle('#6d28d9', 6)}>
+              🔊 Load Evolved QRNG Amp
+            </button>
+            <button onClick={() => handleEvolvedLoad('light')} style={btnStyle('#5b21b6', 6)}>
+              💡 Load Evolved Light Switch
             </button>
             <button onClick={() => handleTemplateLoad(lightActivatedSwitchLayout)} style={btnStyle('#2563eb', 6)}>
               📘 Load Book 1 Light Switch

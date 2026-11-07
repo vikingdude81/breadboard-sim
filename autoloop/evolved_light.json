@@ -1,0 +1,173 @@
+{
+ "format": "breadboard-sim",
+ "version": 1,
+ "wires": [],
+ "components": [
+  {
+   "id": "BAT1",
+   "type": "battery",
+   "label": "9V Battery",
+   "params": {
+    "voltage": 9
+   },
+   "pin1": {
+    "col": "a",
+    "row": 2
+   },
+   "pin2": {
+    "col": "a",
+    "row": 4
+   },
+   "nodes": {
+    "pos": "LE2",
+    "neg": "GND"
+   }
+  },
+  {
+   "id": "BAT2",
+   "type": "battery",
+   "label": "2.9V pullup rail",
+   "params": {
+    "voltage": 2.9
+   },
+   "pin1": {
+    "col": "a",
+    "row": 12
+   },
+   "pin2": {
+    "col": "a",
+    "row": 14
+   },
+   "nodes": {
+    "pos": "RAIL3",
+    "neg": "GND"
+   }
+  },
+  {
+   "id": "R1",
+   "type": "resistor",
+   "label": "100000",
+   "params": {
+    "resistance": 33000.0
+   },
+   "pin1": {
+    "col": "b",
+    "row": 2
+   },
+   "pin2": {
+    "col": "b",
+    "row": 4
+   },
+   "nodes": {
+    "p": "LE2",
+    "n": "FB"
+   }
+  },
+  {
+   "id": "LDR1",
+   "type": "resistor",
+   "label": "100000",
+   "params": {
+    "resistance": 100000
+   },
+   "pin1": {
+    "col": "c",
+    "row": 5
+   },
+   "pin2": {
+    "col": "c",
+    "row": 7
+   },
+   "nodes": {
+    "p": "FB",
+    "n": "GND"
+   }
+  },
+  {
+   "id": "R2",
+   "type": "resistor",
+   "label": "1000",
+   "params": {
+    "resistance": 470.0
+   },
+   "pin1": {
+    "col": "c",
+    "row": 8
+   },
+   "pin2": {
+    "col": "c",
+    "row": 10
+   },
+   "nodes": {
+    "p": "FB",
+    "n": "BASE"
+   }
+  },
+  {
+   "id": "Q1",
+   "type": "bjt",
+   "label": "2N3904",
+   "params": {
+    "bjt_type": "NPN",
+    "hfe": 300.0,
+    "vbe": 0.7
+   },
+   "pin1": {
+    "col": "e",
+    "row": 12
+   },
+   "pin2": {
+    "col": "f",
+    "row": 12
+   },
+   "nodes": {
+    "collector": "OUT",
+    "base": "BASE",
+    "emitter": "GND"
+   }
+  },
+  {
+   "id": "R3",
+   "type": "resistor",
+   "label": "4700",
+   "params": {
+    "resistance": 10000.0
+   },
+   "pin1": {
+    "col": "f",
+    "row": 11
+   },
+   "pin2": {
+    "col": "f",
+    "row": 13
+   },
+   "nodes": {
+    "p": "RAIL3",
+    "n": "OUT"
+   }
+  },
+  {
+   "id": "XIAO1",
+   "type": "mcu",
+   "label": "XIAO",
+   "params": {
+    "model": "MCU_XIAO_ESP32C3",
+    "vcc": 3.3,
+    "adc_bits": 12
+   },
+   "pin1": {
+    "col": "e",
+    "row": 8
+   },
+   "pin2": {
+    "col": "f",
+    "row": 8
+   },
+   "nodes": {
+    "A0": "OUT",
+    "GND": "GND",
+    "3V3": "VCC3V3"
+   }
+  }
+ ]
+}

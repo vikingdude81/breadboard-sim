@@ -384,8 +384,17 @@ def sweep(req: SweepRequest):
 
 @app.get("/templates/qrng-evolved")
 def qrng_evolved_template():
+    return evolved_template("qrng")
+
+@app.get("/templates/evolved/{name}")
+def evolved_template(name: str):
     import pathlib, json as _json
-    p = pathlib.Path(__file__).resolve().parent.parent / "autoloop" / "evolved_best.json"
+    if name not in {"qrng", "amp", "light"}:
+        raise HTTPException(status_code=404, detail="unknown evolved design")
+    d = pathlib.Path(__file__).resolve().parent.parent / "autoloop"
+    p = d / f"evolved_{name}.json"
+    if not p.exists() and name == "qrng":
+        p = d / "evolved_best.json"
     if not p.exists():
-        raise HTTPException(status_code=404, detail="no evolved design yet — run autoloop/design_loop.py")
+        raise HTTPException(status_code=404, detail="no evolved design yet — run autoloop/design_lab.py")
     return _json.loads(p.read_text(encoding="utf-8"))

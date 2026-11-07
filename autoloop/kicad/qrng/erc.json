@@ -1,0 +1,142 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-11-07T09:35:39",
+    "ignored_checks": [
+        {
+            "description": "Global label only appears once in the schematic",
+            "key": "single_global_label"
+        },
+        {
+            "description": "Four connection points are joined together",
+            "key": "four_way_junction"
+        },
+        {
+            "description": "SPICE model issue",
+            "key": "simulation_model_issue"
+        },
+        {
+            "description": "Assigned footprint doesn't match footprint filters",
+            "key": "footprint_filter"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning"
+    ],
+    "kicad_version": "10.0.8",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/58ffa044-ee2e-4251-bef1-6436aaa08fd2",
+            "violations": [
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Symbol BAT1 Pin 1 [+, Passive, Line]",
+                            "pos": {
+                                "x": 40.0,
+                                "y": 29.92
+                            },
+                            "uuid": "20b4f65f-16b1-4d21-a41c-61b609cdaba1"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Symbol R1 Pin 2 [Passive, Line]",
+                            "pos": {
+                                "x": 70.0,
+                                "y": 38.81
+                            },
+                            "uuid": "448d4b48-45e5-4df5-96fe-de5caa8202ab"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Symbol Z1 Pin 1 [K, Passive, Line]",
+                            "pos": {
+                                "x": 96.19,
+                                "y": 35.0
+                            },
+                            "uuid": "101b397d-8d54-4077-adb2-6510eee5a01d"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Symbol R2 Pin 2 [Passive, Line]",
+                            "pos": {
+                                "x": 130.0,
+                                "y": 38.81
+                            },
+                            "uuid": "55f14bfe-916f-46e9-825f-f2f1473d024f"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Symbol R3 Pin 1 [Passive, Line]",
+                            "pos": {
+                                "x": 160.0,
+                                "y": 31.19
+                            },
+                            "uuid": "a0b28a13-8bfc-4802-9c73-770054217668"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Symbol XIAO1 Pin 2 [Pin_2, Passive, Line]",
+                            "pos": {
+                                "x": 195.08,
+                                "y": 35.0
+                            },
+                            "uuid": "92374e3b-bf1e-4bdd-b443-6d94006de6c3"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Label connected to only one pin",
+                    "items": [
+                        {
+                            "description": "Label 'VCC3V3'",
+                            "pos": {
+                                "x": 195.08,
+                                "y": 35.0
+                            },
+                            "uuid": "983ad0fb-5a5c-47b5-8788-19d41eecb8ee"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "isolated_pin_label"
+                }
+            ]
+        }
+    ],
+    "source": "qrng.kicad_sch"
+}

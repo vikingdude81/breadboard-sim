@@ -1,0 +1,6 @@
+(kicad_sch (version 20250610) (generator "eeschema") (generator_version "9.99") (uuid "aaaaaaaa-0000-0000-0000-000000000001") (paper "A4")
+  (lib_symbols (symbol "Device:R")
+    (symbol "Device:R_0_1" (rectangle (start -1.016 -2.54) (end 1.016 2.54) (stroke (width 0.254) (type default)) (fill (type none))))
+    (symbol "Device:R_1_1" (pin passive line (at 0 3.81 270) (length 1.27) (name "" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27))))) (pin passive line (at 0 -3.81 90) (length 1.27) (name "" (effects (font (size 1.27 1.27)))) (number "2" (effects (font (size 1.27 1.27)))))))
+  (embedded_fonts no)
+)

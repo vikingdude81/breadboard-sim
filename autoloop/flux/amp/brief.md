@@ -10,12 +10,12 @@ Per-task intent (paste alongside the attached netlist/BOM into Flux Agent):
 All tasks: Seeed XIAO ESP32-C6 as U1 footprint (2.54 mm header, 2×3 pads). 9 V input via battery clip or boost module header. Board target: 45×35 mm, 2-layer, JLCPCB-ready.
 
 
-Topology (14 parts), net table:
+Topology (15 parts), net table:
 
 - net **BASE**: C1.n, R4.n, R5.p, Q1.base
 - net **COL**: Q1.collector, R7.n, C2.p
-- net **EMIT**: Q1.emitter, R6.p, C3.p
-- net **GND**: BAT1.neg, Z1.anode, R5.n, R6.n, R9.n, XIAO1.GND, C3.n
+- net **EMIT**: Q1.emitter, R6.p, C3.p, C4.p
+- net **GND**: BAT1.neg, Z1.anode, R5.n, R6.n, R9.n, XIAO1.GND, C3.n, C4.n
 - net **LE2**: BAT1.pos, R1.p, R7.p, R8.p
 - net **LE5**: R1.n, Z1.cathode, C1.p, R4.p
 - net **LE8**: C2.n, R8.n, R9.p, XIAO1.A0

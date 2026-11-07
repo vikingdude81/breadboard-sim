@@ -1,7 +1,7 @@
 {
     "$schema": "https://schemas.kicad.org/erc.v1.json",
     "coordinate_units": "mm",
-    "date": "2026-11-07T09:35:39",
+    "date": "2026-11-07T09:47:35",
     "ignored_checks": [
         {
             "description": "Global label only appears once in the schematic",
@@ -28,7 +28,7 @@
     "sheets": [
         {
             "path": "/",
-            "uuid_path": "/58ffa044-ee2e-4251-bef1-6436aaa08fd2",
+            "uuid_path": "/c369c063-3acf-468b-889d-db4a0681617e",
             "violations": [
                 {
                     "description": "Symbol pin or wire end off connection grid",
@@ -39,7 +39,7 @@
                                 "x": 40.0,
                                 "y": 29.92
                             },
-                            "uuid": "20b4f65f-16b1-4d21-a41c-61b609cdaba1"
+                            "uuid": "802d27b1-b84f-4583-b6e2-38f10df89bcd"
                         }
                     ],
                     "severity": "warning",
@@ -54,7 +54,7 @@
                                 "x": 70.0,
                                 "y": 38.81
                             },
-                            "uuid": "448d4b48-45e5-4df5-96fe-de5caa8202ab"
+                            "uuid": "81a4cbdb-a5db-40c9-bd02-6a1d2939062a"
                         }
                     ],
                     "severity": "warning",
@@ -69,7 +69,7 @@
                                 "x": 96.19,
                                 "y": 35.0
                             },
-                            "uuid": "101b397d-8d54-4077-adb2-6510eee5a01d"
+                            "uuid": "d29278c4-7af0-47e1-becd-f399a9037ab2"
                         }
                     ],
                     "severity": "warning",
@@ -84,7 +84,7 @@
                                 "x": 130.0,
                                 "y": 38.81
                             },
-                            "uuid": "55f14bfe-916f-46e9-825f-f2f1473d024f"
+                            "uuid": "be9d9fdb-b9d6-4556-90d5-9b28494f74cf"
                         }
                     ],
                     "severity": "warning",
@@ -99,7 +99,7 @@
                                 "x": 160.0,
                                 "y": 31.19
                             },
-                            "uuid": "a0b28a13-8bfc-4802-9c73-770054217668"
+                            "uuid": "e94b1044-28c4-4939-aa87-033929143976"
                         }
                     ],
                     "severity": "warning",
@@ -109,12 +109,12 @@
                     "description": "Symbol pin or wire end off connection grid",
                     "items": [
                         {
-                            "description": "Symbol XIAO1 Pin 2 [Pin_2, Passive, Line]",
+                            "description": "Symbol XIAO1 Pin 1 [Pin_1, Passive, Line]",
                             "pos": {
                                 "x": 195.08,
-                                "y": 35.0
+                                "y": 32.46
                             },
-                            "uuid": "92374e3b-bf1e-4bdd-b443-6d94006de6c3"
+                            "uuid": "ad11f710-761d-40c7-bb15-21eec861607f"
                         }
                     ],
                     "severity": "warning",
@@ -129,7 +129,7 @@
                                 "x": 195.08,
                                 "y": 35.0
                             },
-                            "uuid": "983ad0fb-5a5c-47b5-8788-19d41eecb8ee"
+                            "uuid": "448ce00f-4d46-4e65-ad7d-afdbf1734d34"
                         }
                     ],
                     "severity": "warning",

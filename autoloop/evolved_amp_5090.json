@@ -1,0 +1,293 @@
+{
+ "format": "breadboard-sim",
+ "version": 1,
+ "wires": [],
+ "components": [
+  {
+   "id": "BAT1",
+   "type": "battery",
+   "label": "9V Battery",
+   "params": {
+    "voltage": 9
+   },
+   "pin1": {
+    "col": "a",
+    "row": 2
+   },
+   "pin2": {
+    "col": "a",
+    "row": 4
+   },
+   "nodes": {
+    "pos": "LE2",
+    "neg": "GND"
+   }
+  },
+  {
+   "id": "R1",
+   "type": "resistor",
+   "label": "4700",
+   "params": {
+    "resistance": 4700
+   },
+   "pin1": {
+    "col": "b",
+    "row": 2
+   },
+   "pin2": {
+    "col": "b",
+    "row": 4
+   },
+   "nodes": {
+    "p": "LE2",
+    "n": "LE5"
+   }
+  },
+  {
+   "id": "Z1",
+   "type": "zener",
+   "label": "Zener 5.1V",
+   "params": {
+    "vf": 0.7,
+    "vz": 5.1
+   },
+   "pin1": {
+    "col": "a",
+    "row": 5
+   },
+   "pin2": {
+    "col": "a",
+    "row": 7
+   },
+   "nodes": {
+    "cathode": "LE5",
+    "anode": "GND"
+   }
+  },
+  {
+   "id": "C1",
+   "type": "capacitor",
+   "label": "100n couple",
+   "params": {
+    "capacitance": 1e-07
+   },
+   "pin1": {
+    "col": "c",
+    "row": 5
+   },
+   "pin2": {
+    "col": "c",
+    "row": 7
+   },
+   "nodes": {
+    "p": "LE5",
+    "n": "BASE"
+   }
+  },
+  {
+   "id": "R4",
+   "type": "resistor",
+   "label": "33000",
+   "params": {
+    "resistance": 33000
+   },
+   "pin1": {
+    "col": "d",
+    "row": 5
+   },
+   "pin2": {
+    "col": "d",
+    "row": 7
+   },
+   "nodes": {
+    "p": "LE5",
+    "n": "BASE"
+   }
+  },
+  {
+   "id": "R5",
+   "type": "resistor",
+   "label": "15000",
+   "params": {
+    "resistance": 15000
+   },
+   "pin1": {
+    "col": "d",
+    "row": 8
+   },
+   "pin2": {
+    "col": "d",
+    "row": 10
+   },
+   "nodes": {
+    "p": "BASE",
+    "n": "GND"
+   }
+  },
+  {
+   "id": "Q1",
+   "type": "bjt",
+   "label": "2N3904",
+   "params": {
+    "bjt_type": "NPN",
+    "hfe": 100,
+    "vbe": 0.7
+   },
+   "pin1": {
+    "col": "e",
+    "row": 12
+   },
+   "pin2": {
+    "col": "f",
+    "row": 12
+   },
+   "nodes": {
+    "collector": "COL",
+    "base": "BASE",
+    "emitter": "EMIT"
+   }
+  },
+  {
+   "id": "R6",
+   "type": "resistor",
+   "label": "680",
+   "params": {
+    "resistance": 470.0
+   },
+   "pin1": {
+    "col": "c",
+    "row": 11
+   },
+   "pin2": {
+    "col": "c",
+    "row": 13
+   },
+   "nodes": {
+    "p": "EMIT",
+    "n": "GND"
+   }
+  },
+  {
+   "id": "R7",
+   "type": "resistor",
+   "label": "2200",
+   "params": {
+    "resistance": 3300.0
+   },
+   "pin1": {
+    "col": "f",
+    "row": 11
+   },
+   "pin2": {
+    "col": "f",
+    "row": 13
+   },
+   "nodes": {
+    "p": "LE2",
+    "n": "COL"
+   }
+  },
+  {
+   "id": "C2",
+   "type": "capacitor",
+   "label": "10n couple",
+   "params": {
+    "capacitance": 1e-07
+   },
+   "pin1": {
+    "col": "g",
+    "row": 8
+   },
+   "pin2": {
+    "col": "g",
+    "row": 10
+   },
+   "nodes": {
+    "p": "COL",
+    "n": "LE8"
+   }
+  },
+  {
+   "id": "R8",
+   "type": "resistor",
+   "label": "47000",
+   "params": {
+    "resistance": 82000.0
+   },
+   "pin1": {
+    "col": "h",
+    "row": 11
+   },
+   "pin2": {
+    "col": "h",
+    "row": 13
+   },
+   "nodes": {
+    "p": "LE2",
+    "n": "LE8"
+   }
+  },
+  {
+   "id": "R9",
+   "type": "resistor",
+   "label": "10000",
+   "params": {
+    "resistance": 33000.0
+   },
+   "pin1": {
+    "col": "h",
+    "row": 14
+   },
+   "pin2": {
+    "col": "h",
+    "row": 16
+   },
+   "nodes": {
+    "p": "LE8",
+    "n": "GND"
+   }
+  },
+  {
+   "id": "XIAO1",
+   "type": "mcu",
+   "label": "XIAO",
+   "params": {
+    "model": "MCU_XIAO_ESP32C3",
+    "vcc": 3.3,
+    "adc_bits": 12
+   },
+   "pin1": {
+    "col": "e",
+    "row": 8
+   },
+   "pin2": {
+    "col": "f",
+    "row": 8
+   },
+   "nodes": {
+    "A0": "LE8",
+    "GND": "GND",
+    "3V3": "VCC3V3"
+   }
+  },
+  {
+   "id": "C3",
+   "type": "capacitor",
+   "params": {
+    "capacitance": 1e-08
+   },
+   "nodes": {
+    "p": "EMIT",
+    "n": "GND"
+   },
+   "pin1": {
+    "col": "h",
+    "row": 3
+   },
+   "pin2": {
+    "col": "h",
+    "row": 5
+   }
+  }
+ ]
+}

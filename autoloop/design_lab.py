@@ -14,6 +14,7 @@ import argparse, copy, json, re, statistics, sys, urllib.request
 
 BASE = "http://localhost:8000"
 LLM = "http://localhost:8080/v1/chat/completions"
+MODEL = ""  # set via --model for multi-GPU islands
 DENSITY, DT, TSTOP = 1e-5, 1e-6, 12e-3
 
 FORBIDDEN_PARAMS = {"noise_density", "seed", "noise_model"}
@@ -263,13 +264,15 @@ def apply_ops(board, ops, protected):
     return b, errs
 
 def ask_llm(task, board, info, feedback, iter_no):
-    parts = [{k: v for k, v in c.items() if k in ("id","type","params","nodes")} for c in board["components"]]
+    parts = [{k: v for k, v in c.items() if k in ("id","type","params","nodes")} for c in board["components"]]  # noqa: E501
     user = (f"ITERATION {iter_no}\nCURRENT SCORE: {info}\nBOARD (components):\n{json.dumps(parts)}\n"
             + (f"LAST FEEDBACK: {feedback}\n" if feedback else "")
             + "\nPropose the next improvement.")
     system = OPS_SCHEMA + "\n\n" + GOAL[task]
     body = {"messages": [{"role":"system","content":system}, {"role":"user","content":user}],
             "temperature": 0.7, "max_tokens": 3500}
+    if MODEL:
+        body["model"] = MODEL
     req = urllib.request.Request(LLM, json.dumps(body).encode(), {"Content-Type":"application/json"})
     r = json.loads(urllib.request.urlopen(req, timeout=180).read())
     txt = (r.get("choices", [{}])[0].get("message", {}) or {}).get("content") or ""
@@ -279,10 +282,20 @@ def ask_llm(task, board, info, feedback, iter_no):
     obj = json.loads(m.group(0))
     return obj.get("ops", []), obj.get("rationale", "")
 
-def run_task(task, iters):
+def run_task(task, iters, tag="", seed=None):
     base = {"qrng": QRNG_BASE, "amp": AMP_BASE, "light": LIGHT_BASE}[task]
     protected = PROTECTED[task]
     best = copy.deepcopy(base)
+    sfx = ("_" + tag) if tag else ""
+    if seed:
+        try:
+            sb = json.load(open(seed, encoding="utf-8"))
+            ss, si = evaluate(task, sb)
+            if ss is not None:
+                best, score, info = sb, ss, si
+                print(f"[{task}] island seed {seed}: {info}")
+        except Exception as e:
+            print(f"[{task}] seed load failed ({e}); starting from base")
     score, info = evaluate(task, best)
     if score is None:
         print(f"[{task}] baseline broken: {info}"); return False
@@ -304,7 +317,7 @@ def run_task(task, iters):
         ns, ni = evaluate(task, cand)
         if ns is not None and ns > score:
             best, score, info = cand, ns, ni
-            with open(f"evolved_{task}.json", "w", encoding="utf-8") as f:
+            with open(f"evolved_{task}{sfx}.json", "w", encoding="utf-8") as f:
                 json.dump(best, f, indent=1)
             feedback = ""
             print(f"[{task}] iter {i}: ACCEPT  ({rationale})  -> {info}")
@@ -313,17 +326,25 @@ def run_task(task, iters):
             feedback = f"last change did not improve score (got {ni})"
             print(f"[{task}] iter {i}: reject  ({rationale})  -> {ni}")
             log.append(f"## iter {i}: reject — {rationale}\nops: {json.dumps(ops)}\n{ni}")
-    with open(f"run_log_{task}.md", "w", encoding="utf-8") as f:
+    with open(f"run_log_{task}{sfx}.md", "w", encoding="utf-8") as f:
         f.write("\n".join(log) + "\n")
-    print(f"[{task}] BEST: {info}\nboard saved to evolved_{task}.json")
+    print(f"[{task}] BEST: {info}\nboard saved to evolved_{task}{sfx}.json")
     return True
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--task", required=True, choices=["qrng", "amp", "light"])
     ap.add_argument("--iters", type=int, default=6)
+    ap.add_argument("--llm", default="", help="chat-completions URL (island GPU)")
+    ap.add_argument("--model", default="", help="model id for that endpoint")
+    ap.add_argument("--tag", default="", help="suffix for output files (island id)")
+    ap.add_argument("--seed", default="", help="board JSON to start from (champion migration)")
     a = ap.parse_args()
-    sys.exit(0 if run_task(a.task, a.iters) else 1)
+    global LLM, MODEL
+    if a.llm:
+        LLM = a.llm
+    MODEL = a.model
+    sys.exit(0 if run_task(a.task, a.iters, tag=a.tag, seed=a.seed or None) else 1)
 
 if __name__ == "__main__":
     main()

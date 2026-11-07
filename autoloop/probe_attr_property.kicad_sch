@@ -1,0 +1,4 @@
+(kicad_sch (version 20250610) (generator "eeschema") (generator_version "9.99") (uuid "aaaaaaaa-0000-0000-0000-000000000001") (paper "A4")
+  (lib_symbols (symbol "Device:R" (property "ki_fp_filters" "R_*" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27))))))
+  (embedded_fonts no)
+)

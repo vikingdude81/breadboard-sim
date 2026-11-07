@@ -14,7 +14,8 @@
       "R6.n",
       "R9.n",
       "XIAO1.GND",
-      "C3.n"
+      "C3.n",
+      "C4.n"
     ],
     "LE5": [
       "R1.n",
@@ -36,7 +37,8 @@
     "EMIT": [
       "Q1.emitter",
       "R6.p",
-      "C3.p"
+      "C3.p",
+      "C4.p"
     ],
     "LE8": [
       "C2.n",
@@ -201,6 +203,17 @@
     },
     {
       "id": "C3",
+      "type": "capacitor",
+      "params": {
+        "capacitance": 1e-08
+      },
+      "nodes": {
+        "p": "EMIT",
+        "n": "GND"
+      }
+    },
+    {
+      "id": "C4",
       "type": "capacitor",
       "params": {
         "capacitance": 1e-08

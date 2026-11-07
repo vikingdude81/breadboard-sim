@@ -1,0 +1,4 @@
+(kicad_sch (version 20250610) (generator "eeschema") (generator_version "9.99") (uuid "aaaaaaaa-0000-0000-0000-000000000001") (paper "A4")
+  (lib_symbols (symbol "Device:R" (pin_names (offset 0))))
+  (embedded_fonts no)
+)

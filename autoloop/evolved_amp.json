@@ -288,6 +288,25 @@
     "col": "h",
     "row": 5
    }
+  },
+  {
+   "id": "C4",
+   "type": "capacitor",
+   "params": {
+    "capacitance": 1e-08
+   },
+   "nodes": {
+    "p": "EMIT",
+    "n": "GND"
+   },
+   "pin1": {
+    "col": "h",
+    "row": 6
+   },
+   "pin2": {
+    "col": "h",
+    "row": 8
+   }
   }
  ]
 }

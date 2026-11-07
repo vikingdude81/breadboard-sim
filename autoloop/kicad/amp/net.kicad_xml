@@ -2,7 +2,7 @@
 <export version="E">
   <design>
     <source>E:\breadboard-sim\autoloop\kicad\amp\amp.kicad_sch</source>
-    <date>2026-11-07T09:35:45</date>
+    <date>2026-11-07T09:47:41</date>
     <tool>Eeschema 10.0.8</tool>
     <sheet number="1" name="/" tstamps="/">
       <title_block>
@@ -37,7 +37,7 @@
       <property name="Sheetfile" value="amp.kicad_sch"/>
       <property name="ki_keywords" value="batt voltage-source cell"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>80424874-f16c-4b3b-8348-16fd4f472867</tstamps>
+      <tstamps>c932547a-a1db-4939-97db-6eb0f5f04edf</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -61,7 +61,7 @@
       <property name="ki_keywords" value="cap capacitor"/>
       <property name="ki_fp_filters" value="C_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>5b88111a-e198-47f3-aed8-d3ce9f7becbb</tstamps>
+      <tstamps>1577e38f-6efd-461a-8057-a61c89b21359</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -85,7 +85,7 @@
       <property name="ki_keywords" value="cap capacitor"/>
       <property name="ki_fp_filters" value="C_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>bd56f26b-5956-40c1-a647-11fbb48e252f</tstamps>
+      <tstamps>06a8abd7-e0cb-47e8-b45f-1926ddca9666</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -109,7 +109,31 @@
       <property name="ki_keywords" value="cap capacitor"/>
       <property name="ki_fp_filters" value="C_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>4ec20f37-e344-4195-98d6-c1a086772a55</tstamps>
+      <tstamps>fa2cba66-9699-4ff8-905f-32f477a5bc8c</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C4">
+      <value>10n</value>
+      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="amp.kicad_sch"/>
+      <property name="ki_keywords" value="cap capacitor"/>
+      <property name="ki_fp_filters" value="C_*"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>ca052b4d-9bca-4ec0-866e-66e6335db386</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -132,7 +156,7 @@
       <property name="Sheetfile" value="amp.kicad_sch"/>
       <property name="ki_keywords" value="BJT"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>b2a1ce58-656f-436f-bb07-9badee0285c6</tstamps>
+      <tstamps>bc986de1-1bfb-4a94-b206-5d822386eaaa</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -157,7 +181,7 @@
       <property name="ki_keywords" value="R res resistor"/>
       <property name="ki_fp_filters" value="R_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>42c0c17d-82e5-4c66-9994-0edfc40a933e</tstamps>
+      <tstamps>8af3ffea-73e3-4660-b490-284f2d58c5b3</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -181,7 +205,7 @@
       <property name="ki_keywords" value="R res resistor"/>
       <property name="ki_fp_filters" value="R_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>bbde87d6-8c3f-4901-9e79-287b52eb2c4b</tstamps>
+      <tstamps>840309b8-0ee2-41f0-8c38-1149635690a8</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -205,7 +229,7 @@
       <property name="ki_keywords" value="R res resistor"/>
       <property name="ki_fp_filters" value="R_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>d9402cd3-4f6f-476a-b4f5-4c751f20a80c</tstamps>
+      <tstamps>5edb5d69-374d-4228-a4c4-e97430311aff</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -229,7 +253,7 @@
       <property name="ki_keywords" value="R res resistor"/>
       <property name="ki_fp_filters" value="R_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>c964af5d-84ef-42fb-9303-bb59b87cc0b1</tstamps>
+      <tstamps>2e35cb47-1bb4-4866-b3ec-299a52275fb7</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -253,7 +277,7 @@
       <property name="ki_keywords" value="R res resistor"/>
       <property name="ki_fp_filters" value="R_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>ee259216-7d4f-4898-a042-0278d3cb548c</tstamps>
+      <tstamps>6768d684-b091-4918-a7d6-887d13b7398e</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -277,7 +301,7 @@
       <property name="ki_keywords" value="R res resistor"/>
       <property name="ki_fp_filters" value="R_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>d5d7b7ed-8ca9-4d29-ade4-c601b890d881</tstamps>
+      <tstamps>831ab41e-7dbf-4378-bbe5-1dc66aebd1ff</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -301,7 +325,7 @@
       <property name="ki_keywords" value="R res resistor"/>
       <property name="ki_fp_filters" value="R_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>39a97be7-640d-4d4b-977c-e12c9473aebe</tstamps>
+      <tstamps>0f124a7c-6a14-468a-9204-57d209a779f3</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -325,7 +349,7 @@
       <property name="ki_keywords" value="connector"/>
       <property name="ki_fp_filters" value="Connector*:*_1x??_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>22a1fb9f-9e2f-40c3-b2b4-6675f61a5dca</tstamps>
+      <tstamps>1b8ad7d3-234a-43f9-80b7-61dd7dc4fd0f</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -350,7 +374,7 @@
       <property name="ki_keywords" value="diode"/>
       <property name="ki_fp_filters" value="TO-???* *_Diode_* *SingleDiode* D_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>cc76e8ae-57ae-4b8d-927e-0af81fe8147e</tstamps>
+      <tstamps>33e1967f-0b1d-40ae-b168-c16eb2f73c77</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -489,12 +513,14 @@
     </net>
     <net code="3" name="/EMIT" class="Default">
       <node ref="C3" pin="2" pintype="passive"/>
+      <node ref="C4" pin="2" pintype="passive"/>
       <node ref="Q1" pin="C" pinfunction="C_C" pintype="passive"/>
       <node ref="R6" pin="2" pintype="passive"/>
     </net>
     <net code="4" name="/GND" class="Default">
       <node ref="BAT1" pin="1" pinfunction="+_1" pintype="passive"/>
       <node ref="C3" pin="1" pintype="passive"/>
+      <node ref="C4" pin="1" pintype="passive"/>
       <node ref="R5" pin="1" pintype="passive"/>
       <node ref="R6" pin="1" pintype="passive"/>
       <node ref="R9" pin="1" pintype="passive"/>

@@ -117,6 +117,7 @@ PROTECTED = {
 }
 
 ADC_NODE = {"qrng":"LE8","amp":"LE8","light":"OUT"}  # qrng/amp also honor mcu A0
+MAX_PARTS = {"qrng": 12, "amp": 14, "light": 12}
 
 def post(path, payload):
     req = urllib.request.Request(BASE+path, json.dumps(payload).encode(), {"Content-Type":"application/json"})
@@ -168,14 +169,14 @@ def evaluate(task, board):
         if vl is None or vd is None:
             return None, f"OUT node '{node}' not solved"
         pwr = battery_power(board, dcs["light"].get("branch_currents", {}))
+        score = min(vl - 2.0, 0.8 - vd)
+        info = f"margin={score:.2f}V Vlight={vl:.2f}V Vdark={vd:.2f}V P={pwr*1000:.1f}mW"
         viol = []
         if vl > 2.95: viol.append(f"OUT {vl:.2f}V at light exceeds 2.95V MCU ceiling")
         if vl < 1.0: viol.append(f"OUT {vl:.2f}V too low at light (switch not off?)")
         if pwr > 0.030: viol.append(f"power {pwr*1000:.0f}mW > 30mW")
         if len([c for c in board["components"] if c["type"] != "mcu"]) > 12: viol.append("more than 12 parts")
-        score = min(vl - 2.0, 0.8 - vd)
-        info = f"margin={score:.2f}V Vlight={vl:.2f}V Vdark={vd:.2f}V P={pwr*1000:.1f}mW"
-        if viol: return score - 10*len(viol), info + f" VIOLATIONS: {'; '.join(viol)}"
+        if viol: return None, info + f" VIOLATIONS: {'; '.join(viol)}"
         return score, info + " OK"
 
     nv = dc.get("node_voltages", {})
@@ -209,10 +210,10 @@ def evaluate(task, board):
     pwr = battery_power(board, dc.get("branch_currents", {}))
     if pwr > 0.030:
         viol.append(f"power {pwr*1000:.0f}mW > 30mW")
-    if len([c for c in board["components"] if c["type"] != "mcu"]) > 12:
-        viol.append("more than 12 parts")
+    if len([c for c in board["components"] if c["type"] != "mcu"]) > MAX_PARTS[task]:
+        viol.append(f"more than {MAX_PARTS[task]} parts")
     info = f"sigma={sigma_uv:.0f}uV ADC={vadc:.2f}V P={pwr*1000:.1f}mW"
-    if viol: return sigma_uv - 2000*len(viol), info + f" VIOLATIONS: {'; '.join(viol)}"
+    if viol: return None, info + f" VIOLATIONS: {'; '.join(viol)}"
     return sigma_uv, info + " OK"
 
 def auto_place(comp, board):

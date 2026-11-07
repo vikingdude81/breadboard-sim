@@ -364,8 +364,12 @@ def sweep(req: SweepRequest):
                 for p, val in list(c["params"].items()):
                     if req.mc_params and p not in req.mc_params:
                         continue
+                    if p in ("seed", "noise_density", "noise_model", "bjt_type", "mtype", "model"):
+                        continue
                     if isinstance(val, (int, float)) and val > 0:
                         c["params"][p] = val * rng.uniform(1 - req.tolerance, 1 + req.tolerance)
+                        if p == "seed":
+                            c["params"][p] = int(c["params"][p])
             try:
                 nv, _ = _solve(comps)
                 n_ok += 1

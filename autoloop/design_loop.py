@@ -48,7 +48,7 @@ CRITICAL: SCORE is the NOISE amplitude at the ADC tap — in a noise source
 (quantum random number generator) noise IS the product. HIGHER score is BETTER.
 Never add capacitors/filters to reduce it (caps on the ADC node above 10nF are
 rejected anyway). To raise the score: raise the divider ratio R3/(R2+R3) while
-keeping ADC DC under 3.2 V, lower the divider resistances (keeps ratio, raises
+keeping ADC DC under 2.95 V (tolerance guard band), lower the divider resistances (keeps ratio, raises
 signal and keeps ADC source impedance low), or add a BJT common-emitter gain
 stage between the zener node and LE8 (base bias network, collector to the LE8
 side). Capacitors only for AC coupling in series with the signal path, <=10nF."""
@@ -103,8 +103,11 @@ def evaluate(board):
     vadc = nv.get(node)
     if vadc is None:
         return None, f"ADC node '{node}' not solved"
-    if not (0.05 <= vadc <= 3.2):
-        viol.append(f"ADC DC {vadc:.2f}V outside 0.05-3.2V")
+    # Robustness margin: +/-5% resistor tolerance moves ADC DC by ~0.09V std;
+    # iter-8 best sat at 3.20V and clipped >3.3V in worst MC draws. Enforce a
+    # 3-sigma guard band so evolved boards survive part tolerances.
+    if not (0.30 <= vadc <= 2.95):
+        viol.append(f"ADC DC {vadc:.2f}V outside robust 0.30-2.95V (tolerance guard band)")
     for c in board["components"]:
         if c["type"] == "zener":
             cath = nv.get(c["nodes"]["cathode"])

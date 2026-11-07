@@ -1,0 +1,214 @@
+{
+  "task": "amp",
+  "nets": {
+    "LE2": [
+      "BAT1.pos",
+      "R1.p",
+      "R7.p",
+      "R8.p"
+    ],
+    "GND": [
+      "BAT1.neg",
+      "Z1.anode",
+      "R5.n",
+      "R6.n",
+      "R9.n",
+      "XIAO1.GND",
+      "C3.n"
+    ],
+    "LE5": [
+      "R1.n",
+      "Z1.cathode",
+      "C1.p",
+      "R4.p"
+    ],
+    "BASE": [
+      "C1.n",
+      "R4.n",
+      "R5.p",
+      "Q1.base"
+    ],
+    "COL": [
+      "Q1.collector",
+      "R7.n",
+      "C2.p"
+    ],
+    "EMIT": [
+      "Q1.emitter",
+      "R6.p",
+      "C3.p"
+    ],
+    "LE8": [
+      "C2.n",
+      "R8.n",
+      "R9.p",
+      "XIAO1.A0"
+    ],
+    "VCC3V3": [
+      "XIAO1.3V3"
+    ]
+  },
+  "components": [
+    {
+      "id": "BAT1",
+      "type": "battery",
+      "params": {
+        "voltage": 9
+      },
+      "nodes": {
+        "pos": "LE2",
+        "neg": "GND"
+      }
+    },
+    {
+      "id": "R1",
+      "type": "resistor",
+      "params": {
+        "resistance": 4700
+      },
+      "nodes": {
+        "p": "LE2",
+        "n": "LE5"
+      }
+    },
+    {
+      "id": "Z1",
+      "type": "zener",
+      "params": {
+        "vf": 0.7,
+        "vz": 5.1
+      },
+      "nodes": {
+        "cathode": "LE5",
+        "anode": "GND"
+      }
+    },
+    {
+      "id": "C1",
+      "type": "capacitor",
+      "params": {
+        "capacitance": 1e-07
+      },
+      "nodes": {
+        "p": "LE5",
+        "n": "BASE"
+      }
+    },
+    {
+      "id": "R4",
+      "type": "resistor",
+      "params": {
+        "resistance": 33000
+      },
+      "nodes": {
+        "p": "LE5",
+        "n": "BASE"
+      }
+    },
+    {
+      "id": "R5",
+      "type": "resistor",
+      "params": {
+        "resistance": 15000
+      },
+      "nodes": {
+        "p": "BASE",
+        "n": "GND"
+      }
+    },
+    {
+      "id": "Q1",
+      "type": "bjt",
+      "params": {
+        "bjt_type": "NPN",
+        "hfe": 100,
+        "vbe": 0.7
+      },
+      "nodes": {
+        "collector": "COL",
+        "base": "BASE",
+        "emitter": "EMIT"
+      }
+    },
+    {
+      "id": "R6",
+      "type": "resistor",
+      "params": {
+        "resistance": 470.0
+      },
+      "nodes": {
+        "p": "EMIT",
+        "n": "GND"
+      }
+    },
+    {
+      "id": "R7",
+      "type": "resistor",
+      "params": {
+        "resistance": 3300.0
+      },
+      "nodes": {
+        "p": "LE2",
+        "n": "COL"
+      }
+    },
+    {
+      "id": "C2",
+      "type": "capacitor",
+      "params": {
+        "capacitance": 1e-07
+      },
+      "nodes": {
+        "p": "COL",
+        "n": "LE8"
+      }
+    },
+    {
+      "id": "R8",
+      "type": "resistor",
+      "params": {
+        "resistance": 82000.0
+      },
+      "nodes": {
+        "p": "LE2",
+        "n": "LE8"
+      }
+    },
+    {
+      "id": "R9",
+      "type": "resistor",
+      "params": {
+        "resistance": 33000.0
+      },
+      "nodes": {
+        "p": "LE8",
+        "n": "GND"
+      }
+    },
+    {
+      "id": "XIAO1",
+      "type": "mcu",
+      "params": {
+        "model": "MCU_XIAO_ESP32C3",
+        "vcc": 3.3,
+        "adc_bits": 12
+      },
+      "nodes": {
+        "A0": "LE8",
+        "GND": "GND",
+        "3V3": "VCC3V3"
+      }
+    },
+    {
+      "id": "C3",
+      "type": "capacitor",
+      "params": {
+        "capacitance": 1e-08
+      },
+      "nodes": {
+        "p": "EMIT",
+        "n": "GND"
+      }
+    }
+  ]
+}

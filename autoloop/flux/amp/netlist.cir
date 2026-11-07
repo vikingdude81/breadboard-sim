@@ -1,0 +1,17 @@
+* autoloop champion netlist (validated in breadboard-sim)
+
+BAT1 LE2 GND 9
+R1 LE2 LE5 4700
+Z1 LE5 GND D_zener vz=5.1
+C1 LE5 BASE 1e-07
+R4 LE5 BASE 33000
+R5 BASE GND 15000
+Q1 COL BASE EMIT Q_npnd
+R6 EMIT GND 470.0
+R7 LE2 COL 3300.0
+C2 COL LE8 1e-07
+R8 LE2 LE8 82000.0
+R9 LE8 GND 33000.0
+C3 EMIT GND 1e-08
+
+.end

@@ -1,0 +1,133 @@
+{
+  "task": "light",
+  "nets": {
+    "LE2": [
+      "BAT1.pos",
+      "R1.p"
+    ],
+    "GND": [
+      "BAT1.neg",
+      "BAT2.neg",
+      "LDR1.n",
+      "Q1.emitter",
+      "XIAO1.GND"
+    ],
+    "RAIL3": [
+      "BAT2.pos",
+      "R3.p"
+    ],
+    "FB": [
+      "R1.n",
+      "LDR1.p",
+      "R2.p"
+    ],
+    "BASE": [
+      "R2.n",
+      "Q1.base"
+    ],
+    "OUT": [
+      "Q1.collector",
+      "R3.n",
+      "XIAO1.A0"
+    ],
+    "VCC3V3": [
+      "XIAO1.3V3"
+    ]
+  },
+  "components": [
+    {
+      "id": "BAT1",
+      "type": "battery",
+      "params": {
+        "voltage": 9
+      },
+      "nodes": {
+        "pos": "LE2",
+        "neg": "GND"
+      }
+    },
+    {
+      "id": "BAT2",
+      "type": "battery",
+      "params": {
+        "voltage": 2.9
+      },
+      "nodes": {
+        "pos": "RAIL3",
+        "neg": "GND"
+      }
+    },
+    {
+      "id": "R1",
+      "type": "resistor",
+      "params": {
+        "resistance": 33000.0
+      },
+      "nodes": {
+        "p": "LE2",
+        "n": "FB"
+      }
+    },
+    {
+      "id": "LDR1",
+      "type": "resistor",
+      "params": {
+        "resistance": 100000
+      },
+      "nodes": {
+        "p": "FB",
+        "n": "GND"
+      }
+    },
+    {
+      "id": "R2",
+      "type": "resistor",
+      "params": {
+        "resistance": 470.0
+      },
+      "nodes": {
+        "p": "FB",
+        "n": "BASE"
+      }
+    },
+    {
+      "id": "Q1",
+      "type": "bjt",
+      "params": {
+        "bjt_type": "NPN",
+        "hfe": 300.0,
+        "vbe": 0.7
+      },
+      "nodes": {
+        "collector": "OUT",
+        "base": "BASE",
+        "emitter": "GND"
+      }
+    },
+    {
+      "id": "R3",
+      "type": "resistor",
+      "params": {
+        "resistance": 10000.0
+      },
+      "nodes": {
+        "p": "RAIL3",
+        "n": "OUT"
+      }
+    },
+    {
+      "id": "XIAO1",
+      "type": "mcu",
+      "params": {
+        "model": "MCU_XIAO_ESP32C3",
+        "vcc": 3.3,
+        "adc_bits": 12
+      },
+      "nodes": {
+        "A0": "OUT",
+        "GND": "GND",
+        "3V3": "VCC3V3"
+      }
+    }
+  ]
+}

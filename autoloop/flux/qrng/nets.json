@@ -1,0 +1,100 @@
+{
+  "task": "qrng",
+  "nets": {
+    "LE2": [
+      "BAT1.pos",
+      "R1.p"
+    ],
+    "GND": [
+      "BAT1.neg",
+      "Z1.anode",
+      "R3.n",
+      "XIAO1.GND"
+    ],
+    "LE5": [
+      "R1.n",
+      "Z1.cathode",
+      "R2.p"
+    ],
+    "LE8": [
+      "R2.n",
+      "R3.p",
+      "XIAO1.A0"
+    ],
+    "VCC3V3": [
+      "XIAO1.3V3"
+    ]
+  },
+  "components": [
+    {
+      "id": "BAT1",
+      "type": "battery",
+      "params": {
+        "voltage": 9
+      },
+      "nodes": {
+        "pos": "LE2",
+        "neg": "GND"
+      }
+    },
+    {
+      "id": "R1",
+      "type": "resistor",
+      "params": {
+        "resistance": 2700.0
+      },
+      "nodes": {
+        "p": "LE2",
+        "n": "LE5"
+      }
+    },
+    {
+      "id": "Z1",
+      "type": "zener",
+      "params": {
+        "vf": 0.7,
+        "vz": 5.1
+      },
+      "nodes": {
+        "cathode": "LE5",
+        "anode": "GND"
+      }
+    },
+    {
+      "id": "R2",
+      "type": "resistor",
+      "params": {
+        "resistance": 1800.0
+      },
+      "nodes": {
+        "p": "LE5",
+        "n": "LE8"
+      }
+    },
+    {
+      "id": "R3",
+      "type": "resistor",
+      "params": {
+        "resistance": 2469.0
+      },
+      "nodes": {
+        "p": "LE8",
+        "n": "GND"
+      }
+    },
+    {
+      "id": "XIAO1",
+      "type": "mcu",
+      "params": {
+        "model": "MCU_XIAO_ESP32C3",
+        "vcc": 3.3,
+        "adc_bits": 12
+      },
+      "nodes": {
+        "A0": "LE8",
+        "GND": "GND",
+        "3V3": "VCC3V3"
+      }
+    }
+  ]
+}

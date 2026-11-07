@@ -1,0 +1,7 @@
+ref,qty,value,part,footprint
+BAT1,1,9V rail,,BAT_CLIP_9V
+R1,1,2.7k,,R_0603
+Z1,1,5.1V zener,BZX79-C5V1,D_BZX79_T-HT
+R2,1,1.8k,,R_0603
+R3,1,2.469k,,R_0603
+XIAO1,1,Seeed XIAO ESP32-C6,,XIAO_ESP32C6_HEADER

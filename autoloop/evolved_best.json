@@ -28,7 +28,7 @@
    "type": "resistor",
    "label": "10k bias",
    "params": {
-    "resistance": 2700.0
+    "resistance": 4700.0
    },
    "pin1": {
     "col": "b",
@@ -69,7 +69,7 @@
    "type": "resistor",
    "label": "100k couple",
    "params": {
-    "resistance": 4800.0
+    "resistance": 5600.0
    },
    "pin1": {
     "col": "c",
@@ -89,7 +89,7 @@
    "type": "resistor",
    "label": "10k pulldown",
    "params": {
-    "resistance": 8000.0
+    "resistance": 7500.0
    },
    "pin1": {
     "col": "a",

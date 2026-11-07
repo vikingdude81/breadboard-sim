@@ -2,7 +2,7 @@
 <export version="E">
   <design>
     <source>E:\breadboard-sim\autoloop\kicad\qrng\qrng.kicad_sch</source>
-    <date>2026-11-07T10:46:31</date>
+    <date>2026-11-07T10:46:48</date>
     <tool>Eeschema 10.0.8</tool>
     <sheet number="1" name="/" tstamps="/">
       <title_block>
@@ -37,7 +37,7 @@
       <property name="Sheetfile" value="qrng.kicad_sch"/>
       <property name="ki_keywords" value="batt voltage-source cell"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>cb06068d-871d-4f73-b6fa-cf3a2d3176d0</tstamps>
+      <tstamps>cc561454-ec6d-4f07-9986-3629da44bc04</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -61,7 +61,7 @@
       <property name="ki_keywords" value="R res resistor"/>
       <property name="ki_fp_filters" value="R_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>35de743f-ad49-48c1-85b7-415d08cb46b2</tstamps>
+      <tstamps>94e1602d-05f9-4a52-9126-bdaa79941b96</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -85,7 +85,7 @@
       <property name="ki_keywords" value="R res resistor"/>
       <property name="ki_fp_filters" value="R_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>6d5f2153-2fb4-4698-b2be-71e17198d762</tstamps>
+      <tstamps>9a28b577-6ba1-4d1d-8ab3-a34b96e510a3</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -109,7 +109,7 @@
       <property name="ki_keywords" value="R res resistor"/>
       <property name="ki_fp_filters" value="R_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>2883b7a7-55b9-486b-81f6-b6092426e4e1</tstamps>
+      <tstamps>b423d58f-0f42-4dee-934b-6b1ca1700da2</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -133,7 +133,7 @@
       <property name="ki_keywords" value="connector"/>
       <property name="ki_fp_filters" value="Connector*:*_1x??_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>7bcd3ab2-f179-4e65-9984-9b757faec2df</tstamps>
+      <tstamps>141a5cd6-28d5-4a1c-a69d-dceea46fd5f9</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -158,7 +158,7 @@
       <property name="ki_keywords" value="diode"/>
       <property name="ki_fp_filters" value="TO-???* *_Diode_* *SingleDiode* D_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>fe15e7fd-6e68-48d4-b132-761f6bae0068</tstamps>
+      <tstamps>ec8d076a-1902-46d1-a288-2c056743ce11</tstamps>
       <units>
         <unit name="A">
           <pins>

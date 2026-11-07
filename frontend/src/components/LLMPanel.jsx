@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import useStore, { posToNode, nextId } from '../store'
-import { streamChat, listModels, serializeBoard,
+import { streamChat, listModels, serializeBoard, completeChat, parseFixJson,
          SYSTEM_ANALYST, SYSTEM_GUIDE, SYSTEM_RESEARCHER } from '../llm'
 
 const GUIDE_TEMPLATES = [
@@ -34,7 +34,8 @@ export default function LLMPanel({ onClose }) {
   const abortRef = useRef(null)
   const outputRef = useRef(null)
 
-  const { components, wires, simResult, addComponent, addWire, clearBoard } = useStore()
+  const { components, wires, simResult, addComponent, addWire, clearBoard,
+          loadBoard, buildSimRequest, setSimResult } = useStore()
 
   // Check LLM availability on mount
   useEffect(() => {
@@ -148,6 +149,84 @@ export default function LLMPanel({ onClose }) {
       '↪ Continue previous response',
       false,
     )
+  }
+
+  // ── Two-way edits: model proposes ops, we apply them to the live board ──
+  const applyOpsToBoard = (ops) => {
+    const comps = JSON.parse(JSON.stringify(components))
+    const wrs = JSON.parse(JSON.stringify(wires))
+    const log = []
+    let n = 0
+    for (const op of (ops || [])) {
+      if (op?.op === 'set_param') {
+        const c = comps.find(x => x.id === op.id)
+        if (!c) { log.push(`✗ no component ${op.id}`); continue }
+        if (['noise_density', 'seed', 'noise_model'].includes(op.param)) { log.push(`✗ param ${op.param} is protected`); continue }
+        c.params = { ...c.params, [op.param]: Number(op.value) }
+        log.push(`✓ ${op.id}.${op.param} → ${op.value}`); n++
+      } else if (op?.op === 'add') {
+        const c = op.component
+        if (!c?.id || !c?.type || !c?.nodes) { log.push('✗ malformed add op'); continue }
+        if (comps.some(x => x.id === c.id)) { log.push(`✗ duplicate id ${c.id}`); continue }
+        const used = new Set(comps.flatMap(x => [x.pin1, x.pin2].filter(Boolean).map(pp => `${pp.col}${pp.row}`)))
+        let row = 3
+        while (used.has(`h${row}`) || used.has(`h${row + 2}`)) row++
+        comps.push({ ...c, label: c.label || c.id, pin1: { col: 'h', row }, pin2: { col: 'h', row: row + 2 } })
+        log.push(`✓ added ${c.id}`); n++
+      } else if (op?.op === 'remove') {
+        if (op.id === 'XIAO1') { log.push('✗ XIAO1 is protected'); continue }
+        const i = comps.findIndex(x => x.id === op.id)
+        if (i < 0) { log.push(`✗ no component ${op.id}`); continue }
+        comps.splice(i, 1)
+        log.push(`✓ removed ${op.id}`); n++
+      } else log.push(`✗ unknown op ${op?.op}`)
+    }
+    loadBoard({ format: 'breadboard-sim', version: 1, components: comps, wires: wrs })
+    return { n, log }
+  }
+
+  const proposeEdits = async () => {
+    if (streaming) { stopStream(); return }
+    if (components.length === 0) { setOutput('⚠️ Place components on the board first.'); return }
+    const board = serializeBoard(components, wires, simResult)
+    const userMsg =
+`Current board:
+${board}
+
+Propose at most 4 incremental edit ops that measurably improve this design (stronger signal/noise at the ADC tap while staying electrically safe and within the ADC input range). Reply with ONLY this JSON object, no prose:
+{"rationale":"<one sentence>","ops":[
+ {"op":"set_param","id":"R1","param":"resistance","value":4700},
+ {"op":"add","component":{"id":"C1","type":"capacitor","params":{"capacitance":1e-6},"nodes":{"p":"LE5","n":"GND"}}},
+ {"op":"remove","id":"R2"}]}
+Types+pins: battery(pos,neg){voltage}, resistor(p,n){resistance}, capacitor(p,n){capacitance}, zener(cathode,anode){vf,vz}, led(anode,cathode){vf}, bjt(collector,base,emitter){bjt_type,hfe,vbe}, diode(anode,cathode){vf}.
+Rules: never remove/rename the MCU part; keep existing net names; ids unique; never set noise_density/seed/noise_model params.`
+    setOutput('⟳ Proposing edits…')
+    setStreaming(true)
+    abortRef.current = new AbortController()
+    try {
+      const reply = await completeChat(
+        [{ role: 'system', content: 'You are a circuit design editor. Reply ONLY with the requested JSON object.' },
+         { role: 'user', content: userMsg }],
+        abortRef.current.signal, null, { max_tokens: 3500, temperature: 0.7 })
+      const parsed = parseFixJson(reply.text)
+      const { n, log } = applyOpsToBoard(parsed.ops)
+      setOutput(`🛠 Edits applied (${n}/${(parsed.ops || []).length}): ${parsed.rationale || ''}\n\n${log.join('\n')}\n\n⟳ Re-simulating…`)
+      try {
+        const res = await fetch('http://localhost:8000/simulate', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(buildSimRequest()),
+        })
+        if (res.ok) { setSimResult(await res.json()); setOutput(o => o.replace('⟳ Re-simulating…', '✓ Simulation re-run — check the board + node voltages. Click Propose Edits again to iterate.')) }
+        else {
+          let detail = ''
+          try { detail = (await res.json()).detail || '' } catch { /* non-JSON error */ }
+          setOutput(o => o + '\\n⚠ Sim rejected the edit: ' + detail + ' — use undo (Ctrl+Z).')
+        }
+      } catch { setOutput(o => o + '\\n⚠ Backend offline for re-sim.') }
+    } catch (e) {
+      if (e.name !== 'AbortError') setOutput('⚠️ Edit proposal failed: ' + e.message + '\\n\\nUse Ask Follow-up to ask the model to reformat.')
+    }
+    setStreaming(false)
   }
 
   // ── Research Agent tab ──
@@ -366,6 +445,14 @@ export default function LLMPanel({ onClose }) {
                   style={{ ...primaryBtn('#0f766e', 0), flex: 1, marginTop: 0 }}
                 >
                   💬 Ask Follow-up
+                </button>
+                <button
+                  onClick={proposeEdits}
+                  disabled={streaming || components.length === 0}
+                  title="AI proposes parameter/component edits, applies them to the board, and re-simulates"
+                  style={{ ...primaryBtn('#b45309', 0), flex: 1, marginTop: 0 }}
+                >
+                  🛠 Propose Edits
                 </button>
                 {analysisNeedsContinue && (
                   <button

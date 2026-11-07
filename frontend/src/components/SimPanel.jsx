@@ -2,13 +2,15 @@ import { useState, useRef } from 'react'
 import useStore from '../store'
 import { runERC } from '../erc'
 import { generateSpice, downloadSpice } from '../spice'
-import { qrngLayout } from '../templates'
+import { qrngLayout, qrngConditionedLayout, lightActivatedSwitchLayout, darkActivatedSwitchLayout } from '../templates'
 
 const API = 'http://localhost:8000'
 
 export default function SimPanel() {
   const [tab, setTab] = useState('sim') // 'sim' | 'history' | 'erc'
   const fileInputRef = useRef(null)
+  const [sw, setSw] = useState({ comp_id: 'R1', param: 'resistance', start: '1000', stop: '100000', steps: '9' })
+  const [sweepOut, setSweepOut] = useState(null)
   const {
     components, wires, history,
     simResult, simError, simLoading,
@@ -86,6 +88,87 @@ export default function SimPanel() {
     }
   }
 
+  const handleTemplateLoad = async (templateFactory) => {
+    loadBoard(templateFactory())
+    setSimLoading(true)
+    try {
+      const res = await fetch(`${API}/simulate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(buildSimRequest()),
+      })
+      if (!res.ok) {
+        const err = await res.json()
+        setSimError(err.detail || 'Template simulation failed')
+        return
+      }
+      setSimResult(await res.json())
+    } catch {
+      setSimError(`Backend offline — run: uvicorn main:app --reload`)
+    }
+  }
+
+  const handleEvolvedLoad = async () => {
+    try {
+      const res = await fetch(`${API}/templates/qrng-evolved`)
+      if (!res.ok) {
+        setSimError(res.status === 404
+          ? 'No evolved design yet — run: python autoloop/design_loop.py'
+          : 'Evolved template load failed')
+        return
+      }
+      loadBoard(await res.json())
+      const sr = await fetch(`${API}/simulate`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(buildSimRequest()),
+      })
+      if (sr.ok) setSimResult(await sr.json())
+    } catch {
+      setSimError('Backend offline — run: uvicorn main:app --reload')
+    }
+  }
+
+  const runMonteCarlo = async () => {
+    setSimError(null)
+    setSweepOut(null)
+    try {
+      const res = await fetch(`${API}/sweep`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...buildSimRequest(),
+          mode: 'tolerance',
+          tolerance: 0.05,
+          n: 40,
+          seed: 1,
+          probe_nodes: ['ADC0', 'ZNOISE', 'LE5', 'LE8'],
+        }),
+      })
+      const data = await res.json()
+      if (!res.ok) { setSimError(data.detail || 'Monte Carlo failed'); return }
+      setSweepOut({ mode: 'tolerance', converged: data.converged, n: data.n, summary: data.summary })
+    } catch {
+      setSimError(`Backend offline — run: uvicorn main:app --reload`)
+    }
+  }
+
+  const runSweep = async () => {
+    setSimError(null)
+    setSweepOut(null)
+    try {
+      const res = await fetch(`${API}/sweep`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...buildSimRequest(), mode: 'param',
+          comp_id: sw.comp_id, param: sw.param,
+          start: +sw.start, stop: +sw.stop, steps: +sw.steps }),
+      })
+      if (!res.ok) { setSimError((await res.json()).detail || 'sweep failed'); return }
+      setSweepOut(await res.json())
+    } catch {
+      setSimError('Backend offline — run: uvicorn main:app --reload')
+    }
+  }
+
   return (
     <div style={{
       width: 250, background: '#f9fafb', color: '#111827',
@@ -121,6 +204,18 @@ export default function SimPanel() {
             <button onClick={handleQRNG} style={btnStyle('#6d28d9', 6)}>
               ⚡ Load QRNG Circuit
             </button>
+            <button onClick={() => handleTemplateLoad(qrngConditionedLayout)} style={btnStyle('#7c3aed', 6)}>
+              🧪 Load QRNG (Conditioned)
+            </button>
+            <button onClick={handleEvolvedLoad} style={btnStyle('#4c1d95', 6)}>
+              🤖 Load Evolved QRNG
+            </button>
+            <button onClick={() => handleTemplateLoad(lightActivatedSwitchLayout)} style={btnStyle('#2563eb', 6)}>
+              📘 Load Book 1 Light Switch
+            </button>
+            <button onClick={() => handleTemplateLoad(darkActivatedSwitchLayout)} style={btnStyle('#1d4ed8', 6)}>
+              🌙 Load Book 1 Dark Switch
+            </button>
             <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
               <button onClick={saveBoard} style={{ ...btnStyle('#0f766e'), flex: 1 }}>
                 💾 Save
@@ -146,6 +241,48 @@ export default function SimPanel() {
           <div style={{ padding: '6px 10px', color: '#6b7280', fontSize: 11,
                         borderBottom: '1px solid #e5e7eb' }}>
             {components.length} components · {wires.length} wires
+          </div>
+
+          {/* ── SWEEP ── */}
+          <div style={{ padding: '6px 10px', borderBottom: '1px solid #e5e7eb' }}>
+            <div style={{ fontSize: 11, fontWeight: 600, marginBottom: 4 }}>📐 Param sweep</div>
+            <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+              {[['comp_id', 44], ['param', 60], ['start', 48], ['stop', 56], ['steps', 30]].map(([k, w]) => (
+                <input key={k} value={sw[k]} title={k}
+                  onChange={e => setSw(s => ({ ...s, [k]: e.target.value }))}
+                  style={{ width: w, fontSize: 11, padding: '2px 4px',
+                           border: '1px solid #d1d5db', borderRadius: 3 }} />
+              ))}
+              <button onClick={runSweep} style={{ ...btnStyle('#b45309', 0), padding: '2px 8px' }}>Go</button>
+              <button onClick={runMonteCarlo} style={{ ...btnStyle('#7c3aed', 0), padding: '2px 8px' }}>🎲 ±5% MC</button>
+            </div>
+            {sweepOut?.mode === 'tolerance' && (
+              <div style={{ marginTop: 6, fontSize: 10 }}>
+                <div style={{ borderTop: '1px solid #eee', padding: '2px 0', fontWeight: 600 }}>
+                  {sweepOut.converged}/{sweepOut.n} MC draws converged
+                </div>
+                {Object.entries(sweepOut.summary || {}).map(([n, s]) => (
+                  <div key={n} style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid #eee', padding: '2px 0' }}>
+                    <span>{n}</span>
+                    <span>{s.mean.toFixed(4)}V ±{s.std.toFixed(4)} [{s.min.toFixed(3)}…{s.max.toFixed(3)}]</span>
+                  </div>
+                ))}
+              </div>
+            )}
+            {sweepOut?.results && (
+              <div style={{ marginTop: 6, maxHeight: 160, overflowY: 'auto', fontSize: 10 }}>
+                {sweepOut.results.map((x, i) => (
+                  <div key={i} style={{ display: 'flex', justifyContent: 'space-between',
+                                        borderTop: '1px solid #eee', padding: '2px 0' }}>
+                    <span>{x.value.toExponential(2)}</span>
+                    {x.ok
+                      ? <span>{Object.entries(x.node_voltages || {}).slice(0, 3)
+                            .map(([n, v]) => `${n}:${typeof v === 'number' ? v.toFixed(3) : v}V`).join(' ')}</span>
+                      : <span style={{ color: '#b91c1c' }}>✗ {x.error?.slice(0, 24)}</span>}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           {simError && (

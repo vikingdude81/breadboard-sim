@@ -1,0 +1,131 @@
+{
+ "format": "breadboard-sim",
+ "version": 1,
+ "wires": [],
+ "components": [
+  {
+   "id": "BAT1",
+   "type": "battery",
+   "label": "9V Battery",
+   "params": {
+    "voltage": 9
+   },
+   "pin1": {
+    "col": "a",
+    "row": 2
+   },
+   "pin2": {
+    "col": "a",
+    "row": 4
+   },
+   "nodes": {
+    "pos": "LE2",
+    "neg": "GND"
+   }
+  },
+  {
+   "id": "R1",
+   "type": "resistor",
+   "label": "10k bias",
+   "params": {
+    "resistance": 2700.0
+   },
+   "pin1": {
+    "col": "b",
+    "row": 2
+   },
+   "pin2": {
+    "col": "b",
+    "row": 5
+   },
+   "nodes": {
+    "p": "LE2",
+    "n": "LE5"
+   }
+  },
+  {
+   "id": "Z1",
+   "type": "zener",
+   "label": "Zener 5.1V",
+   "params": {
+    "vf": 0.7,
+    "vz": 5.1
+   },
+   "pin1": {
+    "col": "a",
+    "row": 5
+   },
+   "pin2": {
+    "col": "a",
+    "row": 7
+   },
+   "nodes": {
+    "cathode": "LE5",
+    "anode": "GND"
+   }
+  },
+  {
+   "id": "R2",
+   "type": "resistor",
+   "label": "100k couple",
+   "params": {
+    "resistance": 4800.0
+   },
+   "pin1": {
+    "col": "c",
+    "row": 5
+   },
+   "pin2": {
+    "col": "c",
+    "row": 8
+   },
+   "nodes": {
+    "p": "LE5",
+    "n": "LE8"
+   }
+  },
+  {
+   "id": "R3",
+   "type": "resistor",
+   "label": "10k pulldown",
+   "params": {
+    "resistance": 8000.0
+   },
+   "pin1": {
+    "col": "a",
+    "row": 8
+   },
+   "pin2": {
+    "col": "a",
+    "row": 10
+   },
+   "nodes": {
+    "p": "LE8",
+    "n": "GND"
+   }
+  },
+  {
+   "id": "XIAO1",
+   "type": "mcu",
+   "label": "XIAO",
+   "params": {
+    "model": "MCU_XIAO_ESP32C3",
+    "vcc": 3.3,
+    "adc_bits": 12
+   },
+   "pin1": {
+    "col": "e",
+    "row": 8
+   },
+   "pin2": {
+    "col": "f",
+    "row": 8
+   },
+   "nodes": {
+    "A0": "LE8",
+    "GND": "GND",
+    "3V3": "VCC3V3"
+   }
+  }
+ ]
+}

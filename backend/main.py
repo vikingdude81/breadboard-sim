@@ -180,6 +180,7 @@ def _build_solver(components: List[ComponentInstance]) -> MNASolver:
     return solver
 
 
+# (sweep + evolved-template routes are appended below zener_qrng_template)
 @app.get("/templates/zener-qrng")
 def zener_qrng_template():
     """
@@ -293,3 +294,98 @@ def bjt_qrng_template():
             "                                GND"
         ),
     }
+
+
+# ── Sweep / tolerance-MC analysis ───────────────────────────────────────────
+
+class SweepRequest(BaseModel):
+    components: List[ComponentInstance]
+    mode: str = "param"                  # "param" | "tolerance"
+    comp_id: Optional[str] = None        # param-sweep target
+    param: Optional[str] = None
+    start: float = 100.0
+    stop: float = 100000.0
+    steps: int = 11
+    log: bool = True                     # log-spaced sweep
+    tolerance: float = 0.05              # MC mode: per-part tolerance
+    mc_types: Optional[List[str]] = None # limit MC to these types
+    mc_params: Optional[List[str]] = None
+    n: int = 50
+    seed: int = 1
+    probe_nodes: Optional[List[str]] = None
+
+
+@app.post("/sweep")
+def sweep(req: SweepRequest):
+    import copy as _copy, math as _math, random as _random
+
+    def _solve(comps):
+        r = _build_solver([ComponentInstance(**c) for c in comps]).solve()
+        nv = r.get("node_voltages", {})
+        keys = req.probe_nodes or sorted(nv.keys())
+        return {k: nv.get(k) for k in keys}, r.get("branch_currents", {})
+
+    results = []
+    if req.mode == "param":
+        target = next((c for c in req.components if c.id == req.comp_id), None)
+        if target is None:
+            raise HTTPException(status_code=422, detail=f"no component '{req.comp_id}'")
+        if req.param not in target.params:
+            raise HTTPException(status_code=422, detail=f"no param '{req.param}' on {req.comp_id}")
+        if req.log and req.start > 0 and req.stop > 0:
+            vals = [_math.exp(_math.log(req.start) + (_math.log(req.stop) - _math.log(req.start)) * i / (req.steps - 1))
+                    for i in range(req.steps)]
+        else:
+            vals = [req.start + (req.stop - req.start) * i / (req.steps - 1) for i in range(req.steps)]
+        for v in vals:
+            comps = [c.dict() for c in req.components]
+            for c in comps:
+                if c["id"] == req.comp_id:
+                    c["params"][req.param] = v
+            try:
+                nv, bc = _solve(comps)
+                results.append({"value": v, "ok": True, "node_voltages": nv, "branch_currents": bc})
+            except CircuitError as e:
+                results.append({"value": v, "ok": False, "error": str(e)})
+        return {"mode": "param",
+                "sweep": {"comp_id": req.comp_id, "param": req.param, "log": req.log},
+                "results": results}
+
+    if req.mode == "tolerance":
+        import statistics as _st
+        rng = _random.Random(req.seed)
+        per_node = {}
+        n_ok = 0
+        for i in range(req.n):
+            comps = [c.dict() for c in req.components]
+            for c in comps:
+                if req.mc_types and c["type"] not in req.mc_types:
+                    continue
+                for p, val in list(c["params"].items()):
+                    if req.mc_params and p not in req.mc_params:
+                        continue
+                    if isinstance(val, (int, float)) and val > 0:
+                        c["params"][p] = val * rng.uniform(1 - req.tolerance, 1 + req.tolerance)
+            try:
+                nv, _ = _solve(comps)
+                n_ok += 1
+                for k, v in nv.items():
+                    if isinstance(v, (int, float)):
+                        per_node.setdefault(k, []).append(v)
+            except CircuitError:
+                pass
+        summary = {k: {"mean": _st.mean(vs), "std": _st.pstdev(vs),
+                       "min": min(vs), "max": max(vs)} for k, vs in per_node.items()}
+        return {"mode": "tolerance", "n": req.n, "tolerance": req.tolerance,
+                "converged": n_ok, "summary": summary}
+
+    raise HTTPException(status_code=422, detail=f"unknown sweep mode '{req.mode}'")
+
+
+@app.get("/templates/qrng-evolved")
+def qrng_evolved_template():
+    import pathlib, json as _json
+    p = pathlib.Path(__file__).resolve().parent.parent / "autoloop" / "evolved_best.json"
+    if not p.exists():
+        raise HTTPException(status_code=404, detail="no evolved design yet — run autoloop/design_loop.py")
+    return _json.loads(p.read_text(encoding="utf-8"))

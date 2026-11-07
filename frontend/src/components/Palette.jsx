@@ -10,6 +10,13 @@ const PALETTE_SECTIONS = [
     ]
   },
   {
+    label: 'Switches & Buttons',
+    items: [
+      { type: 'switch', label: 'SPST Toggle Switch', closed: true, r_on: 0.01, r_off: 1e9 },
+      { type: 'button', label: 'SPST Pushbutton (NO)', pressed: false, r_on: 0.01, r_off: 1e9 },
+    ]
+  },
+  {
     label: 'Passive',
     items: [
       { type: 'resistor', label: '100Ω',   resistance: 100 },
@@ -114,6 +121,8 @@ const TYPE_ICON = {
   mosfet:        '⬡',
   opamp:         '△',
   potentiometer: '⟵',
+  switch:        '⎋',
+  button:        '⏺',
   ldr:           '☼',
   logic:         '⊕',
   mcu:           '⬛',

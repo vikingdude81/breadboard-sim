@@ -65,7 +65,7 @@ function App() {
   const [showScope, setShowScope] = useState(false)
   const [showDebug, setShowDebug] = useState(false)
   const [showLive, setShowLive] = useState(false)
-  const { setSelectedPaletteItem, showRatsnest, setShowRatsnest, setSelectedComponent } = useStore()
+  const { setSelectedPaletteItem, showRatsnest, setShowRatsnest, showPowerFlow, setShowPowerFlow, setSelectedComponent } = useStore()
 
   const measureBoard = useCallback(() => {
     const el = document.getElementById('board-container')
@@ -113,6 +113,15 @@ function App() {
           borderRadius: 6, cursor: 'pointer', fontWeight: 600, fontSize: 12,
         }}>
           🕸 Ratsnest
+        </button>
+        <button onClick={() => setShowPowerFlow(!showPowerFlow)} style={{
+          padding: '4px 12px',
+          background: showPowerFlow ? '#0f766e' : '#f1f5f9',
+          color: showPowerFlow ? '#ccfbf1' : '#374151',
+          border: '1px solid ' + (showPowerFlow ? '#0d9488' : '#e5e7eb'),
+          borderRadius: 6, cursor: 'pointer', fontWeight: 600, fontSize: 12,
+        }}>
+          ⚡ Power Flow
         </button>
         <button onClick={() => setShowDebug(v => !v)} style={{
           padding: '4px 12px',

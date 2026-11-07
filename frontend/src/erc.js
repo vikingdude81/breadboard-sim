@@ -37,8 +37,13 @@ const COMP_PINS = {
                    v_neg: 'POWER_IN', v_pos: 'POWER_IN' },
   potentiometer: { a: 'PASSIVE', wiper: 'OUTPUT', b: 'PASSIVE' },
   ldr:           { p: 'PASSIVE', n: 'PASSIVE' },
+  switch:        { a: 'PASSIVE', b: 'PASSIVE' },
+  button:        { a: 'PASSIVE', b: 'PASSIVE' },
   current_source:{ pos: 'OUTPUT', neg: 'POWER_IN' },
   mcu:           { GND: 'POWER_IN', '3V3': 'POWER_OUT', VCC: 'POWER_OUT', A0: 'INPUT' },
+  seeedxiao:     { '5V': 'POWER_OUT', GND: 'POWER_IN', '3V3': 'POWER_OUT',
+                   D0: 'PASSIVE', D1: 'PASSIVE', D2: 'PASSIVE', D3: 'PASSIVE', D4: 'PASSIVE',
+                   D5: 'PASSIVE', D6: 'PASSIVE', D7: 'PASSIVE', D8: 'PASSIVE', D9: 'PASSIVE' },
 }
 
 // KiCad-style ERC compatibility matrix.

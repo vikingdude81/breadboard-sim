@@ -1,7 +1,7 @@
 {
     "$schema": "https://schemas.kicad.org/erc.v1.json",
     "coordinate_units": "mm",
-    "date": "2026-11-07T10:10:55",
+    "date": "2026-11-07T10:41:14",
     "ignored_checks": [
         {
             "description": "Global label only appears once in the schematic",
@@ -28,7 +28,7 @@
     "sheets": [
         {
             "path": "/",
-            "uuid_path": "/e4f72c6b-b69b-44a8-80ad-28be9687cc1f",
+            "uuid_path": "/8e7cb9a9-0e10-4809-aacc-c3e79f4c70ac",
             "violations": [
                 {
                     "description": "Symbol pin or wire end off connection grid",
@@ -39,7 +39,7 @@
                                 "x": 40.0,
                                 "y": 29.92
                             },
-                            "uuid": "f484ebc3-0efd-4b9e-9d86-6709adf6415b"
+                            "uuid": "6d4133c7-a7ff-4a2e-b6ad-78e44c8c8a84"
                         }
                     ],
                     "severity": "warning",
@@ -54,7 +54,7 @@
                                 "x": 40.0,
                                 "y": 61.19
                             },
-                            "uuid": "a1b0c5cc-4f6c-4064-85a1-a33f305a1636"
+                            "uuid": "755dc0a9-bbe9-4854-a90d-7f627cc90d24"
                         }
                     ],
                     "severity": "warning",
@@ -64,27 +64,12 @@
                     "description": "Symbol pin or wire end off connection grid",
                     "items": [
                         {
-                            "description": "Symbol BAT2 Pin 1 [+, Passive, Line]",
+                            "description": "Symbol BAT2 Pin 2 [-, Passive, Line]",
                             "pos": {
                                 "x": 70.0,
-                                "y": 29.92
+                                "y": 40.08
                             },
-                            "uuid": "99dd376a-9fdf-44d9-b5ae-05c1ca9fbe4a"
-                        }
-                    ],
-                    "severity": "warning",
-                    "type": "endpoint_off_grid"
-                },
-                {
-                    "description": "Symbol pin or wire end off connection grid",
-                    "items": [
-                        {
-                            "description": "Symbol XIAO1 Pin 2 [Pin_2, Passive, Line]",
-                            "pos": {
-                                "x": 75.08,
-                                "y": 65.0
-                            },
-                            "uuid": "4bf6fe21-af85-4a11-9d0e-8c39dbe9c97e"
+                            "uuid": "9fc53990-4d1e-4a67-836f-f570510d9da5"
                         }
                     ],
                     "severity": "warning",
@@ -99,7 +84,7 @@
                                 "x": 75.08,
                                 "y": 65.0
                             },
-                            "uuid": "a150688c-3bcc-48ce-b3dc-de95edda3c5e"
+                            "uuid": "4746c8bf-e244-4c7b-93af-4d7afa46f1f9"
                         }
                     ],
                     "severity": "warning",
@@ -109,12 +94,27 @@
                     "description": "Symbol pin or wire end off connection grid",
                     "items": [
                         {
-                            "description": "Symbol R1 Pin 2 [Passive, Line]",
+                            "description": "Symbol XIAO1 Pin 3 [Pin_3, Passive, Line]",
+                            "pos": {
+                                "x": 75.08,
+                                "y": 67.54
+                            },
+                            "uuid": "ed408a6e-8c61-4658-9d8d-d088e8ea8f8c"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Symbol R1 Pin 1 [Passive, Line]",
                             "pos": {
                                 "x": 100.0,
-                                "y": 38.81
+                                "y": 31.19
                             },
-                            "uuid": "64d320bf-37f7-4f81-860e-c63354fceb3d"
+                            "uuid": "70a7b111-78e6-425c-a2cf-dbcbf5c6f97a"
                         }
                     ],
                     "severity": "warning",
@@ -129,7 +129,7 @@
                                 "x": 130.0,
                                 "y": 31.19
                             },
-                            "uuid": "b6628346-2ea4-4ea2-916b-dd177724db85"
+                            "uuid": "6a373b8d-1ddd-4816-98c7-a20eca558c59"
                         }
                     ],
                     "severity": "warning",
@@ -139,12 +139,12 @@
                     "description": "Symbol pin or wire end off connection grid",
                     "items": [
                         {
-                            "description": "Symbol R2 Pin 1 [Passive, Line]",
+                            "description": "Symbol R2 Pin 2 [Passive, Line]",
                             "pos": {
                                 "x": 160.0,
-                                "y": 31.19
+                                "y": 38.81
                             },
-                            "uuid": "ec92197b-cdd9-48e8-b9e0-597d5cee62b3"
+                            "uuid": "2df55954-46cc-4c55-a65e-bf81149816d8"
                         }
                     ],
                     "severity": "warning",
@@ -154,12 +154,12 @@
                     "description": "Symbol pin or wire end off connection grid",
                     "items": [
                         {
-                            "description": "Symbol Q1 Pin C [C, Passive, Line]",
+                            "description": "Symbol Q1 Pin E [E, Passive, Line]",
                             "pos": {
                                 "x": 192.54,
-                                "y": 29.92
+                                "y": 40.08
                             },
-                            "uuid": "bf0131b3-883d-4e01-bc0f-05c2519942b0"
+                            "uuid": "b7fe666a-834d-4635-b9af-bbe084c5eb5b"
                         }
                     ],
                     "severity": "warning",

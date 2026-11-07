@@ -10,6 +10,8 @@ const TYPE_COLOR = {
   bjt:       '#15803d',  // green-700
   battery:   '#1d4ed8',  // blue-700
   capacitor: '#b45309',  // amber-700
+  switch:    '#475569',  // slate-600
+  button:    '#334155',  // slate-700
   mcu:       '#0f766e',  // teal-700
   ic:        '#374151',  // gray-700
 }
@@ -19,8 +21,9 @@ const LED_GLOW = {
   yellow: '#ffff44', white: '#ffffff', infrared: '#550000',
 }
 
-export default function ComponentShape({ comp, simResult, nodeMap = (n) => n, holeXY }) {
+export default function ComponentShape({ comp, simResult, nodeMap = (n) => n, holeXY, flowPhase = 0, showPowerFlow = false }) {
   const setSelected = useStore(s => s.setSelectedComponent)
+  const changeParam = useStore(s => s.changeParam)
   const selected = useStore(s => s.selectedComponentId) === comp.id
 
   const p1 = holeXY(comp.pin1.col, comp.pin1.row)
@@ -42,14 +45,68 @@ export default function ComponentShape({ comp, simResult, nodeMap = (n) => n, ho
     return n ? simResult?.node_voltages?.[nodeMap(n)] : undefined
   }
 
+  const pinPoints = [p1, p2, p3, p4, p5].filter(Boolean)
+  const pinVoltages = Object.keys(comp.nodes || {}).map(nodeV).filter(v => v !== undefined)
+  const hasPower = pinVoltages.some(v => Math.abs(v) > 0.1)
+  const pulse = 0.4 + 0.25 * Math.sin(flowPhase / 12)
+  const glowColor = (() => {
+    const maxV = pinVoltages.reduce((m, v) => (Math.abs(v) > Math.abs(m) ? v : m), 0)
+    if (maxV >= 0.1) return '#f59e0b'
+    if (maxV <= -0.1) return '#60a5fa'
+    return '#22c55e'
+  })()
+
+  const flowArrow = (() => {
+    if (!pinPoints.length || !pinVoltages.length) return null
+    const entries = Object.entries(comp.nodes || {})
+      .map(([pinName, node], idx) => ({ pinName, node, point: pinPoints[idx], v: nodeV(pinName) }))
+      .filter(item => item.point && item.v !== undefined)
+    if (entries.length < 2) return null
+    const high = entries.reduce((best, item) => (item.v > best.v ? item : best), entries[0])
+    const low  = entries.reduce((best, item) => (item.v < best.v ? item : best), entries[0])
+    if (Math.abs(high.v - low.v) < 0.15) return null
+    return { from: high.point, to: low.point, highV: high.v, lowV: low.v }
+  })()
+
+  const handlePartClick = (e) => {
+    e.cancelBubble = true
+
+    if (comp.type === 'switch') {
+      const isClosed = Boolean(comp.params?.closed ?? true)
+      changeParam(comp.id, 'closed', !isClosed)
+    }
+
+    if (comp.type === 'button') {
+      // Momentary pulse: press now, release shortly after.
+      changeParam(comp.id, 'pressed', true)
+      setTimeout(() => changeParam(comp.id, 'pressed', false), 140)
+    }
+
+    setSelected(comp.id)
+  }
+
   return (
-    <Group onClick={(e) => { e.cancelBubble = true; setSelected(comp.id) }}
-           onTap={(e) => { e.cancelBubble = true; setSelected(comp.id) }}>
+    <Group onClick={handlePartClick}
+           onTap={handlePartClick}>
 
       {/* Selection highlight */}
       {selected && (
         <Circle x={mx} y={my} radius={24} fill="#3b82f6" opacity={0.12}
                 stroke="#3b82f6" strokeWidth={1.5} dash={[4, 3]} />
+      )}
+
+      {/* Power-flow highlight */}
+      {showPowerFlow && hasPower && (
+        <Circle x={mx} y={my} radius={28}
+                fill="none"
+                stroke={glowColor}
+                strokeWidth={2 + (pulse * 1.5)}
+                opacity={0.18 + pulse * 0.18}
+                dash={[6, 4]}
+                dashOffset={-flowPhase * 2}
+                shadowColor={glowColor}
+                shadowBlur={10}
+                shadowOpacity={0.35} />
       )}
 
       {/* Lead wire from pin1 to body */}
@@ -245,6 +302,33 @@ export default function ComponentShape({ comp, simResult, nodeMap = (n) => n, ho
         </Group>
       )}
 
+      {comp.type === 'switch' && (
+        <Group>
+          <Circle x={mx - 10} y={my} radius={2.5} fill="#475569" />
+          <Circle x={mx + 10} y={my} radius={2.5} fill="#475569" />
+          {(comp.params?.closed ?? true)
+            ? <Line points={[mx - 10, my, mx + 10, my]} stroke="#16a34a" strokeWidth={2.4} lineCap="round" />
+            : <Line points={[mx - 10, my, mx + 8, my - 7]} stroke="#f59e0b" strokeWidth={2.4} lineCap="round" />}
+          <Text x={mx - 16} y={my - 15}
+                text={(comp.params?.closed ?? true) ? 'ON' : 'OFF'}
+                fontSize={8} fill={(comp.params?.closed ?? true) ? '#166534' : '#b45309'} fontStyle="bold" />
+        </Group>
+      )}
+
+      {comp.type === 'button' && (
+        <Group>
+          <Circle x={mx} y={my} radius={10}
+                  fill={(comp.params?.pressed ?? false) ? '#16a34a' : '#e5e7eb'}
+                  stroke="#475569" strokeWidth={1.5} />
+          <Rect x={mx - 5} y={my - 13} width={10} height={6}
+                fill={(comp.params?.pressed ?? false) ? '#22c55e' : '#94a3b8'}
+                cornerRadius={2} stroke="#475569" strokeWidth={1} />
+          <Text x={mx - 19} y={my - 21}
+                text={(comp.params?.pressed ?? false) ? 'PRESSED' : 'RELEASED'}
+                fontSize={7} fill={(comp.params?.pressed ?? false) ? '#166534' : '#64748b'} fontStyle="bold" />
+        </Group>
+      )}
+
       {comp.type === 'opamp' && (
         <Group>
           {/* non_inv=pin1, inv=pin2, out=pin3, v_neg=pin4, v_pos=pin5 */}
@@ -261,9 +345,13 @@ export default function ComponentShape({ comp, simResult, nodeMap = (n) => n, ho
         </Group>
       )}
 
-      {/* Component ID label */}
-      <Text x={mx - 20} y={my + 12} width={40} align="center"
-            text={comp.id} fontSize={8} fill="#374151" />
+      {/* Component ID label (visible on canvas) */}
+      {/* Background badge for readability */}
+      <Rect x={mx - 22} y={my + 10} width={44} height={14}
+            fill="white" stroke="#d1d5db" strokeWidth={1}
+            cornerRadius={2} opacity={0.85} />
+      <Text x={mx} y={my + 12} width={40} align="center"
+            text={comp.label || comp.id} fontSize={9} fill="#111827" fontStyle="bold" />
 
       {/* Voltage readouts */}
       {simResult && (() => {
@@ -282,6 +370,20 @@ export default function ComponentShape({ comp, simResult, nodeMap = (n) => n, ho
           </>
         )
       })()}
+
+      {showPowerFlow && flowArrow && (
+        <Arrow
+          points={[flowArrow.from.x, flowArrow.from.y, flowArrow.to.x, flowArrow.to.y]}
+          stroke={glowColor}
+          fill={glowColor}
+          strokeWidth={1.6}
+          opacity={0.6}
+          pointerLength={6}
+          pointerWidth={5}
+          dash={[5, 4]}
+          dashOffset={-flowPhase * 2}
+        />
+      )}
 
     </Group>
   )

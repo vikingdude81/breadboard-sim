@@ -154,6 +154,10 @@ const useStore = create((set, get) => ({
   showRatsnest: false,
   setShowRatsnest: (v) => set({ showRatsnest: v }),
 
+  // Board power-flow overlay toggle
+  showPowerFlow: false,
+  setShowPowerFlow: (v) => set({ showPowerFlow: v }),
+
   // Transient / oscilloscope state
   transientResult: null,
   transientLoading: false,

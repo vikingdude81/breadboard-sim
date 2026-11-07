@@ -86,6 +86,10 @@ COMPONENTS = {
     "BAT_9V":    {"type": "battery", "label": "9V Battery", "voltage": 9.0},
     "BAT_5V":    {"type": "battery", "label": "5V USB",     "voltage": 5.0},
     "BAT_3V3":   {"type": "battery", "label": "3.3V Reg",   "voltage": 3.3},
+
+    # --- Switches / Buttons ---
+    "SW_SPST":   {"type": "switch", "label": "SPST Toggle Switch", "closed": True, "r_on": 0.01, "r_off": 1e9},
+    "BTN_NO":    {"type": "button", "label": "SPST Pushbutton (NO)", "pressed": False, "r_on": 0.01, "r_off": 1e9},
 }
 
 

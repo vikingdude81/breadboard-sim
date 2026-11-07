@@ -1,5 +1,5 @@
-import { Stage, Layer, Rect, Circle, Line, Text, Group } from 'react-konva'
-import { useRef, useState, useCallback } from 'react'
+import { Stage, Layer, Rect, Circle, Line, Text, Group, Arrow } from 'react-konva'
+import { useRef, useState, useCallback, useEffect } from 'react'
 import useStore, { ROWS, LEFT_COLS, RIGHT_COLS, ALL_COLS, CELL, RAIL_W, posToNode, nextId } from '../store'
 import ComponentShape from './ComponentShape'
 import { computeRatsnest } from '../ratsnest'
@@ -84,11 +84,24 @@ export default function Breadboard({ containerWidth, containerHeight }) {
     selectedPaletteItem, setSelectedPaletteItem,
     wireStart, setWireStart,
     addComponent, addWire,
-    showRatsnest, nodeMap, setSelectedComponent,
+    showRatsnest, showPowerFlow, nodeMap, setSelectedComponent,
   } = useStore()
 
   const [hovered, setHovered] = useState(null)
+  const [hoveredWireId, setHoveredWireId] = useState(null)
+  const [flowPhase, setFlowPhase] = useState(0)
   const stageRef = useRef()
+
+  useEffect(() => {
+    if (!simResult) {
+      setFlowPhase(0)
+      return
+    }
+    const id = setInterval(() => {
+      setFlowPhase(p => (p + 1) % 240)
+    }, 45)
+    return () => clearInterval(id)
+  }, [simResult])
 
   const scale = Math.min(containerWidth / BOARD_W, containerHeight / BOARD_H, 1.6)
 
@@ -109,7 +122,7 @@ export default function Breadboard({ containerWidth, containerHeight }) {
     const hole = holeFromXY(p.x, p.y)
 
     // Any click on the board background/holes deselects the inspected component.
-    // (Clicks on a component itself cancel bubbling, so they don't reach here.)
+    // (Clicks on a component or wire themselves cancel bubbling, so they don't reach here.)
     setSelectedComponent(null)
 
     if (selectedPaletteItem) {
@@ -145,6 +158,13 @@ export default function Breadboard({ containerWidth, containerHeight }) {
     }
   }, [selectedPaletteItem, wireStart, addComponent, addWire, setWireStart, toBoard, setSelectedComponent])
 
+  const removeWireByClick = useCallback((wireId) => {
+    useStore.getState().removeWire(wireId)
+    setHoveredWireId(null)
+    setWireStart(null)
+    setSelectedComponent(null)
+  }, [setWireStart, setSelectedComponent])
+
   const getHoleFill = (col, row) => {
     const node = posToNode(col, row)
     const v = simResult?.node_voltages?.[nodeMap(node)]
@@ -155,6 +175,24 @@ export default function Breadboard({ containerWidth, containerHeight }) {
     }
     return CLR.holeEmpty
   }
+
+  const getCanonVoltage = (node) => {
+    if (!simResult || !node) return undefined
+    return simResult.node_voltages?.[nodeMap(node)]
+  }
+
+  const getFlowColor = (v) => {
+    if (v === undefined || Number.isNaN(v)) return '#f59e0b'
+    if (v <= 0.1) return '#2563eb'
+    if (v >= 0.1) return '#f59e0b'
+    return '#22c55e'
+  }
+
+  const lerp = (a, b, t) => a + (b - a) * t
+  const pointAt = (p1, p2, t) => ({
+    x: lerp(p1.x, p2.x, t),
+    y: lerp(p1.y, p2.y, t),
+  })
 
   const wireStartXY = wireStart ? holeXY(wireStart.col, wireStart.row) : null
   const ratsnestEdges = showRatsnest ? computeRatsnest(components, wires, holeXY) : []
@@ -265,16 +303,69 @@ export default function Breadboard({ containerWidth, containerHeight }) {
         })}
 
         {/* Wires */}
-        {wires.map(w => {
+        {wires.map((w, index) => {
           const p1 = holeXY(w.from.col, w.from.row)
           const p2 = holeXY(w.to.col, w.to.row)
+          const isHovered = hoveredWireId === w.id
+          const voltage = getCanonVoltage(w.fromNode || w.toNode)
+          const active = simResult && voltage !== undefined && Math.abs(voltage) > 0.1
+          const flowColor = getFlowColor(voltage)
+          const flowDash = [7, 6]
+          const arrowT = ((flowPhase + index * 37) % 180) / 180
+          const head = pointAt(p1, p2, arrowT)
+          const tail = pointAt(p1, p2, Math.max(0, arrowT - 0.06))
+          const dir = (voltage ?? 0) >= 0 ? 1 : -1
           return (
-            <Line key={w.id}
-              points={[p1.x, p1.y, p2.x, p2.y]}
-              stroke={w.color || '#16a34a'}
-              strokeWidth={4} lineCap="round"
-              shadowColor={w.color} shadowBlur={5} shadowOpacity={0.4}
-            />
+            <Group key={w.id}>
+              <Line
+                points={[p1.x, p1.y, p2.x, p2.y]}
+                stroke="rgba(0,0,0,0)"
+                strokeWidth={18}
+                lineCap="round"
+                onMouseEnter={() => setHoveredWireId(w.id)}
+                onMouseLeave={() => setHoveredWireId(cur => (cur === w.id ? null : cur))}
+                onClick={(e) => { e.cancelBubble = true; removeWireByClick(w.id) }}
+                onTap={(e) => { e.cancelBubble = true; removeWireByClick(w.id) }}
+                hitStrokeWidth={18}
+              />
+              {showPowerFlow && active && (
+                <Line
+                  points={[p1.x, p1.y, p2.x, p2.y]}
+                  stroke={flowColor}
+                  strokeWidth={8}
+                  opacity={0.18 + Math.min(Math.abs(voltage) / 9, 1) * 0.22}
+                  lineCap="round"
+                  dash={flowDash}
+                  dashOffset={-flowPhase * 2}
+                  shadowColor={flowColor}
+                  shadowBlur={12}
+                  shadowOpacity={0.45}
+                />
+              )}
+              <Line
+                points={[p1.x, p1.y, p2.x, p2.y]}
+                stroke={active ? flowColor : (w.color || '#16a34a')}
+                strokeWidth={isHovered || active ? 5 : 4}
+                opacity={active ? 0.95 : (isHovered ? 0.9 : 1)}
+                lineCap="round"
+                shadowColor={active ? flowColor : w.color}
+                shadowBlur={active ? 14 : (isHovered ? 8 : 5)}
+                shadowOpacity={0.4}
+              />
+              {showPowerFlow && active && Math.abs(voltage) > 0.3 && (
+                <Arrow
+                  points={dir >= 0 ? [tail.x, tail.y, head.x, head.y] : [head.x, head.y, tail.x, tail.y]}
+                  stroke={flowColor}
+                  fill={flowColor}
+                  strokeWidth={1.5}
+                  pointerLength={7}
+                  pointerWidth={6}
+                  opacity={0.65}
+                  dash={flowDash}
+                  dashOffset={-flowPhase * 2}
+                />
+              )}
+            </Group>
           )
         })}
 
@@ -285,6 +376,8 @@ export default function Breadboard({ containerWidth, containerHeight }) {
             simResult={simResult}
             nodeMap={nodeMap}
             holeXY={holeXY}
+            flowPhase={flowPhase}
+            showPowerFlow={showPowerFlow}
           />
         ))}
 
@@ -368,6 +461,8 @@ function buildComponent(palette, hole) {
 
   switch (palette.type) {
     case 'resistor':  return twoPin('p', 'n')
+    case 'switch':    return twoPin('a', 'b')
+    case 'button':    return twoPin('a', 'b')
     case 'led':       return twoPin('anode', 'cathode')
     case 'zener':     return twoPin('anode', 'cathode')
     case 'diode':     return twoPin('anode', 'cathode')

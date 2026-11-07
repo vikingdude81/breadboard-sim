@@ -137,6 +137,9 @@ def to_backend(board, noise=True):
     return comps
 
 def settled_sigma(wave):
+    # honest metric: the ADC pin physically clamps to ~0.0-3.3 V (ESD diodes);
+    # score what the digitizer actually sees, not a clipping-inflated phantom
+    wave = [min(max(v, 0.0), 3.3) for v in wave]
     tail = wave[int(len(wave) * 0.4):]
     xs = list(range(len(tail)))
     xm, ym = statistics.mean(xs), statistics.mean(tail)

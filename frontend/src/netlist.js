@@ -55,6 +55,14 @@ export function computeNodeMap(components = [], wires = []) {
   for (const c of components) {
     for (const n of Object.values(c.nodes || {})) if (n) uf.add(n)
   }
+  // A placed battery is the board's supply source, so treat its terminals as
+  // the canonical breadboard rails. This lets a battery immediately energize
+  // the + and - buses without requiring the user to draw rail jumper wires.
+  for (const c of components) {
+    if (c?.type !== 'battery') continue
+    if (c.nodes?.pos) uf.union(c.nodes.pos, 'PWR_L_POS')
+    if (c.nodes?.neg) uf.union(c.nodes.neg, 'PWR_L_NEG')
+  }
   for (const w of wires) {
     if (w.fromNode) uf.add(w.fromNode)
     if (w.toNode)   uf.add(w.toNode)

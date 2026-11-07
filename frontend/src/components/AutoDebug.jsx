@@ -8,7 +8,7 @@ import { useState, useRef, useCallback, useEffect } from 'react'
 import useStore, { nextId, posToNode } from '../store'
 import { remapComponents } from '../netlist'
 import {
-  detectAnomalies, requestDebugFix, parseFixJson,
+  detectAnomalies, requestDebugFix, parseFixJson, repairDebugFixJson,
   DEBUG_MODEL,
 } from '../llm'
 
@@ -196,8 +196,17 @@ export default function AutoDebug({ onClose }) {
       )
       try {
         setPendingFix(parseFixJson(raw))
-      } catch {
-        setParseError(`Could not parse AI response as JSON.\n\nRaw response:\n${raw.slice(0, 500)}`)
+      } catch (err) {
+        setStreamText('⟳ Repairing malformed JSON response…')
+        try {
+          const repaired = await repairDebugFixJson(raw, (_, acc) => setStreamText(acc), abortRef.current.signal)
+          setPendingFix(parseFixJson(repaired))
+          setParseError(null)
+        } catch (repairErr) {
+          const preview = (raw || '').trim().slice(0, 500)
+          const shown = preview || '[empty response from model]'
+          setParseError(`Could not parse AI response as JSON (${err?.message || 'invalid format'}). Repair also failed (${repairErr?.message || 'unknown error'}).\n\nRaw response:\n${shown}`)
+        }
       }
     } catch (e) {
       if (e.name !== 'AbortError') setParseError(e.message)
@@ -266,9 +275,16 @@ export default function AutoDebug({ onClose }) {
           setStreamText('')
           try {
             fixObj = parseFixJson(raw)
-          } catch {
-            appendDebugLog({ iteration: iter, status: 'llm_error', message: `JSON parse failed. Response: ${raw.slice(0, 200)}` })
-            break
+          } catch (err) {
+            appendDebugLog({ iteration: iter, status: 'llm_error', message: `JSON parse failed (${err?.message || 'invalid format'}). Attempting repair…` })
+            try {
+              const repaired = await repairDebugFixJson(raw, (_, acc) => setStreamText(acc), abortRef.current.signal)
+              fixObj = parseFixJson(repaired)
+            } catch (repairErr) {
+              const preview = (raw || '').trim().slice(0, 200) || '[empty response from model]'
+              appendDebugLog({ iteration: iter, status: 'llm_error', message: `JSON repair failed (${repairErr?.message || 'unknown error'}). Response: ${preview}` })
+              break
+            }
           }
         } catch (e) {
           const msg = e.name === 'AbortError' ? 'LLM timed out (60s)' : e.message

@@ -28,6 +28,12 @@ const FIELD_SPECS = {
                    { k: 'Rout', label: 'Rout (Ω)', type: 'number' }],
   potentiometer:  [{ k: 'resistance', label: 'Resistance (Ω)', type: 'number' },
                    { k: 'pos', label: 'Wiper', type: 'slider', min: 0, max: 1, step: 0.01 }],
+  switch:         [{ k: 'closed', label: 'Closed (ON)', type: 'checkbox' },
+                   { k: 'r_on', label: 'R_on (Ω)', type: 'number' },
+                   { k: 'r_off', label: 'R_off (Ω)', type: 'number' }],
+  button:         [{ k: 'pressed', label: 'Pressed', type: 'checkbox' },
+                   { k: 'r_on', label: 'R_on (Ω)', type: 'number' },
+                   { k: 'r_off', label: 'R_off (Ω)', type: 'number' }],
   ldr:            [{ k: 'resistance', label: 'Resistance (Ω)', type: 'number' }],
   current_source: [{ k: 'current', label: 'Current (A)', type: 'number' }],
 }
@@ -98,6 +104,18 @@ export default function Inspector() {
               <input type="range" min={spec.min} max={spec.max} step={spec.step}
                      value={val} style={{ width: '100%' }}
                      onChange={e => setNum(spec.k, e.target.value)} />
+            </div>
+          )
+        }
+        if (spec.type === 'checkbox') {
+          return (
+            <div key={spec.k} style={{ marginBottom: 8, display: 'flex', alignItems: 'center', gap: 8 }}>
+              <input
+                type="checkbox"
+                checked={Boolean(val)}
+                onChange={e => changeParam(comp.id, spec.k, e.target.checked)}
+              />
+              <label style={{ fontSize: 12, color: '#374151' }}>{spec.label}</label>
             </div>
           )
         }

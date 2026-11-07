@@ -2,7 +2,7 @@
 <export version="E">
   <design>
     <source>E:\breadboard-sim\autoloop\kicad\amp\amp.kicad_sch</source>
-    <date>2026-11-07T10:10:52</date>
+    <date>2026-11-07T10:41:11</date>
     <tool>Eeschema 10.0.8</tool>
     <sheet number="1" name="/" tstamps="/">
       <title_block>
@@ -37,7 +37,7 @@
       <property name="Sheetfile" value="amp.kicad_sch"/>
       <property name="ki_keywords" value="batt voltage-source cell"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>1f6d8a84-2fb7-4f98-88f8-15aeec228298</tstamps>
+      <tstamps>af8cfe81-06e6-4a14-be8e-54b0d6e03a5b</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -61,7 +61,7 @@
       <property name="ki_keywords" value="cap capacitor"/>
       <property name="ki_fp_filters" value="C_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>d1d3f282-fdf7-496e-b7b7-773b79ae4c60</tstamps>
+      <tstamps>a46e6de1-ccfa-4ecb-8914-9d3203dea02e</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -85,7 +85,7 @@
       <property name="ki_keywords" value="cap capacitor"/>
       <property name="ki_fp_filters" value="C_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>f8427065-91c5-4caf-90f3-9aa082fd4ed8</tstamps>
+      <tstamps>63e066ca-e645-4ab4-8ff3-1d1ab2b4103f</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -96,7 +96,7 @@
       </units>
     </comp>
     <comp ref="C3">
-      <value>10n</value>
+      <value>470n</value>
       <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
       <fields>
         <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
@@ -109,7 +109,7 @@
       <property name="ki_keywords" value="cap capacitor"/>
       <property name="ki_fp_filters" value="C_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>9110951f-6a2d-4842-894e-3318e3c4f76c</tstamps>
+      <tstamps>1b9bb0a3-114c-4bbb-b5d5-a187898deb29</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -120,7 +120,7 @@
       </units>
     </comp>
     <comp ref="C4">
-      <value>10n</value>
+      <value>470n</value>
       <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
       <fields>
         <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
@@ -133,7 +133,7 @@
       <property name="ki_keywords" value="cap capacitor"/>
       <property name="ki_fp_filters" value="C_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>5509e375-5932-42cb-9548-d1085a654534</tstamps>
+      <tstamps>32964127-0ece-4491-aa63-9fada4b4900c</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -156,7 +156,7 @@
       <property name="Sheetfile" value="amp.kicad_sch"/>
       <property name="ki_keywords" value="BJT"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>1e98c337-1a6a-4c2a-b248-2c16f01cd32d</tstamps>
+      <tstamps>8f4c0b27-673a-444e-9f92-d70f1b38f465</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -181,7 +181,7 @@
       <property name="ki_keywords" value="R res resistor"/>
       <property name="ki_fp_filters" value="R_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>c953d12b-35e7-4d67-9e07-21f52ca0f5a7</tstamps>
+      <tstamps>48b02f4f-58bb-45cf-b163-f9b31990d4c4</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -205,7 +205,7 @@
       <property name="ki_keywords" value="R res resistor"/>
       <property name="ki_fp_filters" value="R_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>7a333111-9e40-441d-bac0-9fefa4ab34ac</tstamps>
+      <tstamps>fcd7b243-2dd8-460e-a477-36fe53666cc7</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -229,7 +229,7 @@
       <property name="ki_keywords" value="R res resistor"/>
       <property name="ki_fp_filters" value="R_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>f4a7997c-b21e-4f97-8466-828160da8967</tstamps>
+      <tstamps>126068a5-2cc8-4051-afec-5d46a871266d</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -240,7 +240,7 @@
       </units>
     </comp>
     <comp ref="R6">
-      <value>470</value>
+      <value>330</value>
       <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
       <fields>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
@@ -253,7 +253,7 @@
       <property name="ki_keywords" value="R res resistor"/>
       <property name="ki_fp_filters" value="R_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>36b45488-6347-4bf2-994b-f35c87635829</tstamps>
+      <tstamps>ccb973d8-5b50-430b-af14-55c810414d31</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -264,7 +264,7 @@
       </units>
     </comp>
     <comp ref="R7">
-      <value>3.3k</value>
+      <value>3.6k</value>
       <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
       <fields>
         <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
@@ -277,7 +277,7 @@
       <property name="ki_keywords" value="R res resistor"/>
       <property name="ki_fp_filters" value="R_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>c9903402-106f-4be7-afde-d21707576542</tstamps>
+      <tstamps>e56da49a-f19e-4ab1-87a2-866b668d8913</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -301,7 +301,7 @@
       <property name="ki_keywords" value="R res resistor"/>
       <property name="ki_fp_filters" value="R_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>1691b62b-432f-4f15-9a75-4cbd87a49e24</tstamps>
+      <tstamps>52b58df6-95e1-45b5-a1f7-d6fa924e22d2</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -325,7 +325,7 @@
       <property name="ki_keywords" value="R res resistor"/>
       <property name="ki_fp_filters" value="R_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>cfc21374-4553-405d-97d3-63e8b97b9422</tstamps>
+      <tstamps>12544ddc-be1e-4108-add3-5716b032ba34</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -349,7 +349,7 @@
       <property name="ki_keywords" value="connector"/>
       <property name="ki_fp_filters" value="Connector*:*_1x??_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>f5cc6205-f0c0-4120-9b19-0308d5869711</tstamps>
+      <tstamps>9c6dbc7e-8ba0-4e47-be94-80b35bb4a8ab</tstamps>
       <units>
         <unit name="A">
           <pins>
@@ -374,7 +374,7 @@
       <property name="ki_keywords" value="diode"/>
       <property name="ki_fp_filters" value="TO-???* *_Diode_* *SingleDiode* D_*"/>
       <sheetpath names="/" tstamps="/"/>
-      <tstamps>5fbbc313-facd-46b1-8750-48661cb7cf94</tstamps>
+      <tstamps>61705b92-2bd0-41a2-9b20-0a835d3cef25</tstamps>
       <units>
         <unit name="A">
           <pins>

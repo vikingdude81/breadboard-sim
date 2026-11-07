@@ -107,6 +107,22 @@ export function generateSpice(rawComponents, wires = [], simResult = null, title
         continue
       }
 
+      case 'switch': {
+        const isClosed = p.closed ?? true
+        const Rs = isClosed ? (p.r_on ?? 0.01) : (p.r_off ?? 1e9)
+        lines.push(`* ${id} SPST ${isClosed ? 'ON' : 'OFF'}`)
+        element = `R${id} ${spiceNode(n.a)} ${spiceNode(n.b)} ${eng(Rs)}`
+        break
+      }
+
+      case 'button': {
+        const isPressed = p.pressed ?? false
+        const Rb = isPressed ? (p.r_on ?? 0.01) : (p.r_off ?? 1e9)
+        lines.push(`* ${id} PUSHBUTTON ${isPressed ? 'PRESSED' : 'RELEASED'}`)
+        element = `R${id} ${spiceNode(n.a)} ${spiceNode(n.b)} ${eng(Rb)}`
+        break
+      }
+
       // ── Diodes ───────────────────────────────────────────────────────────
       case 'diode':
         element = `D${id} ${spiceNode(n.anode)} ${spiceNode(n.cathode)} D_1N4148`

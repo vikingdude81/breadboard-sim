@@ -152,7 +152,7 @@
    "type": "resistor",
    "label": "680",
    "params": {
-    "resistance": 470.0
+    "resistance": 330.0
    },
    "pin1": {
     "col": "c",
@@ -172,7 +172,7 @@
    "type": "resistor",
    "label": "2200",
    "params": {
-    "resistance": 3300.0
+    "resistance": 3600.0
    },
    "pin1": {
     "col": "f",
@@ -274,7 +274,7 @@
    "id": "C3",
    "type": "capacitor",
    "params": {
-    "capacitance": 1e-08
+    "capacitance": 4.7e-07
    },
    "nodes": {
     "p": "EMIT",
@@ -293,7 +293,7 @@
    "id": "C4",
    "type": "capacitor",
    "params": {
-    "capacitance": 1e-08
+    "capacitance": 4.7e-07
    },
    "nodes": {
     "p": "EMIT",

@@ -245,6 +245,9 @@ The breadboard has 30 rows (1–30) and 10 columns (a–j).
 - Right power rails: rail_r+ (red, PWR_R_POS) and rail_r- (blue, PWR_R_NEG)
 - Components span 2 rows in the same column. BJTs span 3 rows.
 
+MCU Card:
+- Seeed XIAO ESP32-C6: 7× 12-bit ADC1 (GPIO0–6), LP_GPIO on GPIO0–7, strapping pins GPIO4/5/8/9/15, 3.3 V logic, shared 3V3 rail with radio, ADC2 disabled when Wi‑Fi is on.
+
 When analyzing a circuit:
 1. Identify what the circuit is trying to do
 2. Check for problems (missing ground, floating nodes, wrong polarity, exceeding component ratings)
@@ -254,6 +257,9 @@ When analyzing a circuit:
 export const SYSTEM_GUIDE = `You are a hands-on electronics lab instructor embedded in a breadboard simulator.
 
 The breadboard has 30 rows (1–30) and 10 columns (a–j). Left half a–e, right half f–j share nodes per row. Power rails on left and right sides.
+
+MCU Card:
+- Seeed XIAO ESP32-C6: 7× 12-bit ADC1 (GPIO0–6), LP_GPIO on GPIO0–7, strapping pins GPIO4/5/8/9/15, 3.3 V logic, shared 3V3 rail with radio, ADC2 disabled when Wi‑Fi is on.
 
 When giving a step-by-step guide:
 - Number each step clearly
@@ -266,6 +272,9 @@ export const SYSTEM_RESEARCHER = `You are an autonomous circuit research agent e
 
 The breadboard: 30 rows × 10 cols (a–j). Columns a–e share a node per row (LE{row}), f–j share a node (RE{row}).
 Power rails: rail_l+, rail_l-, rail_r+, rail_r-.
+
+MCU Card:
+- Seeed XIAO ESP32-C6: 7× 12-bit ADC1 (GPIO0–6), LP_GPIO on GPIO0–7, strapping pins GPIO4/5/8/9/15, 3.3 V logic, shared 3V3 rail with radio, ADC2 disabled when Wi‑Fi is on.
 
 When asked to prototype a circuit, respond with ONLY valid JSON in this exact schema:
 {

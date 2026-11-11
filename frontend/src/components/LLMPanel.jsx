@@ -7,13 +7,13 @@ const GUIDE_TEMPLATES = [
   { label: 'LED + resistor from 9V', prompt: 'Give me a step-by-step guide to wire a red LED with a current-limiting resistor from a 9V battery on this breadboard. Choose a safe resistor value and explain the calculation.' },
   { label: 'Transistor switch (NPN)', prompt: 'Guide me through building an NPN transistor switch using a 2N2222 that turns on an LED when a signal is applied to the base. Include all resistor values.' },
   { label: 'Zener voltage regulator', prompt: 'Walk me through building a Zener diode voltage regulator circuit that produces 5.1V from a 9V supply. Explain each component\'s role.' },
-  { label: 'Zener QRNG (Seeed XIAO)', prompt: 'Give me a complete step-by-step guide to build a Zener avalanche QRNG circuit for the Seeed XIAO ESP32-C3. Include the bias resistor, coupling network, ADC connection, and notes on reading entropy bits in code.' },
+  { label: 'Zener QRNG (Seeed XIAO)', prompt: 'Give me a complete step-by-step guide to build a Zener avalanche QRNG circuit for the Seeed XIAO ESP32-C6. Include the bias resistor, coupling network, ADC connection, and notes on reading entropy bits in code.' },
   { label: 'Voltage divider', prompt: 'Guide me through building a simple resistor voltage divider to reduce 9V to approximately 3.3V for a microcontroller input.' },
 ]
 
 const RESEARCH_PROMPTS = [
   'Design a simple LED blinker using a 555 timer in astable mode at ~1Hz',
-  'Prototype a Zener QRNG circuit for Seeed XIAO ESP32-C3 with bias resistor and ADC coupling',
+  'Prototype a Zener QRNG circuit for Seeed XIAO ESP32-C6 with bias resistor and ADC coupling',
   'Design a 2N2222 NPN transistor amplifier with ~100x voltage gain',
   'Build a half-wave rectifier with a 1N4007 diode and smoothing capacitor',
   'Design an LED polarity tester using two LEDs (one red, one green)',
@@ -484,7 +484,7 @@ Rules: never remove/rename the MCU part; keep existing net names; ids unique; ne
             <textarea
               value={researchPrompt}
               onChange={e => setResearchPrompt(e.target.value)}
-              placeholder="e.g. Design a Zener QRNG circuit for Seeed XIAO ESP32-C3..."
+              placeholder="e.g. Design a Zener QRNG circuit for Seeed XIAO ESP32-C6..."
               style={{
                 width: '100%', height: 68, resize: 'none', fontSize: 11,
                 border: '1px solid #e5e7eb', borderRadius: 4, padding: 6,
